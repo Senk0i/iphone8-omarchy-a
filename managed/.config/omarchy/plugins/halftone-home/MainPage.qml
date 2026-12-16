@@ -14,9 +14,8 @@ Item {
 
     RowLayout {
       Layout.fillWidth: true
-      Layout.fillHeight: false
-      Layout.preferredHeight: 156
-      Layout.maximumHeight: 156
+      Layout.fillHeight: true
+      Layout.minimumHeight: 156
       spacing: 7
       WeatherBox { p: page.p; Layout.fillHeight: true; Layout.preferredWidth: 150 }
       SysBox { p: page.p; Layout.fillHeight: true; Layout.fillWidth: true }
@@ -24,8 +23,8 @@ Item {
     KoiPond {
       p: page.p
       Layout.fillWidth: true
-      Layout.fillHeight: true
-      Layout.minimumHeight: 110
+      Layout.fillHeight: false
+      Layout.preferredHeight: 165
       running: page.live
     }
     UsageBox { p: page.p; Layout.fillWidth: true; Layout.preferredHeight: 104 }

@@ -25,6 +25,11 @@ Item {
   readonly property color selection: "#3a2723"
   readonly property string mono: "JetBrainsMono Nerd Font"
 
+  // Tags every log line, so a log (and rice/perf.sh) can tell which build of
+  // the card the running shell actually loaded.
+  readonly property string build: "main-3"
+  function note(msg) { console.log("halftone[" + build + "]: " + msg) }
+
   readonly property alias svc: dataService
   Data { id: dataService; live: pager.live }
 
@@ -41,7 +46,8 @@ Item {
       pager.live = p.x > -pager.width / 2 && p.x < w.width - pager.width / 2
     }
   }
-  onLiveChanged: console.log("halftone: live=" + live + " page=" + current + " size=" + width + "x" + height)
+  onLiveChanged: note("live=" + live + " page=" + current + " size=" + width + "x" + height)
+  Component.onCompleted: note("loaded")
 
   // ---------------------------------------------------------------- paging
   readonly property int count: 3
@@ -59,10 +65,11 @@ Item {
     target: pager; property: "fold"
     duration: 220; easing.type: Easing.OutCubic
     onFinished: {
-      if (pager.fold >= 1) pager.current = pager.target
+      var turned = pager.fold >= 1
+      if (turned) pager.current = pager.target
       pager.dir = 0
       pager.fold = 0
-      console.log("halftone: page " + pager.current)
+      pager.note("turn " + (turned ? "done" : "cancelled") + " page=" + pager.current)
     }
   }
 

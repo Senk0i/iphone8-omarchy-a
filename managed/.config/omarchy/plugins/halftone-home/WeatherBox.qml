@@ -130,5 +130,21 @@ Box {
         Text { text: "\ue34d " + root.hhmm(root.daily ? root.daily.sunset[0] : ""); color: root.p.cream; font.family: root.p.mono; font.pixelSize: 9 }
       }
     }
+    Rectangle { width: parent.width; height: 1; color: root.p.rule }
+
+    // wind · humidity · chance of rain today
+    Repeater {
+      model: [
+        ["wind", root.cur && root.cur.wind_speed_10m !== undefined ? Math.round(root.cur.wind_speed_10m) + " mph" : "--"],
+        ["humidity", root.cur && root.cur.relative_humidity_2m !== undefined ? root.cur.relative_humidity_2m + "%" : "--"],
+        ["rain", root.daily && root.daily.precipitation_probability_max ? root.daily.precipitation_probability_max[0] + "%" : "--"]
+      ]
+      Row {
+        required property var modelData
+        width: parent.width
+        Text { width: parent.width - val.width; text: modelData[0]; color: root.p.redDim; font.family: root.p.mono; font.pixelSize: 9 }
+        Text { id: val; text: modelData[1]; color: root.p.cream; font.family: root.p.mono; font.pixelSize: 9 }
+      }
+    }
   }
 }

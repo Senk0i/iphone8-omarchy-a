@@ -26,8 +26,22 @@ Box {
     ["theme", p.svc.theme || "--"],
     ["cpu", "A11 t8015 (" + (s.CPU && s.CPU.cores ? s.CPU.cores.logical : 6) + ")"],
     ["memory", s.Memory ? gib(s.Memory.used) + " / " + gib(s.Memory.total)
-                          + " (" + Math.round(100 * s.Memory.used / s.Memory.total) + "%)" : "--"]
+                          + " (" + Math.round(100 * s.Memory.used / s.Memory.total) + "%)" : "--"],
+    ["disk", disk()],
+    ["battery", battery()]
   ]
+  function disk() {
+    var d = (s.Disk || []).filter(function(x) { return x.mountpoint === "/" })[0]
+    if (!d || !d.bytes || !d.bytes.total) return "--"
+    var used = d.bytes.total - d.bytes.free           // fastfetch gives total and free
+    return gib(used) + " / " + gib(d.bytes.total) + " (" + Math.round(100 * used / d.bytes.total) + "%)"
+  }
+  function battery() {
+    var b = (s.Battery || [])[0]
+    if (!b) return "--"
+    var st = [].concat(b.status || []).join(" ").toLowerCase()   // an array, e.g. ["Discharging"]
+    return Math.round(b.capacity) + "%" + (st ? " (" + st.replace("discharging", "on battery") + ")" : "")
+  }
 
   Column {
     anchors.fill: parent
