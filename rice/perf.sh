@@ -46,6 +46,7 @@ printf '%-8s %6s %8s %-12s %-5s %s\n' time cpu% bat_mA status card turns
 prev=$(ticks); t0=$SECONDS
 lines0=$(clean | grep -acF "$tag live=" || true)
 rows=()
+t=0
 while (( SECONDS - t0 < DUR )); do
   sleep "$STEP"
   if [[ ! -r /proc/$pid/stat || $(pgrep -x quickshell | head -1) != "$pid" ]]; then
@@ -67,7 +68,9 @@ while (( SECONDS - t0 < DUR )); do
 done
 
 echo
-printf '%s\n' "${rows[@]}" | awk -v turns="$(( $(turns) - turns0 ))" '
+# The turn count as last sampled: after a restart the log belongs to another
+# shell.
+printf '%s\n' "${rows[@]}" | awk -v turns="$t" '
   { c[$4]++; cpu[$4] += $1
     if ($3 == "Discharging") { b[$4] += $2; nb[$4]++ } else charging++ }
   END {

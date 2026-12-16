@@ -11,6 +11,14 @@ import QtQuick
 //   resting no frames at all: the koi sit still until the next tap.
 // Sprite frames are separate Images shown in turn, never a changed `source`
 // (which would decode and upload the image again).
+//
+// Every sprite sets `mipmap: true`. Not for the filtering (they are only ever
+// scaled up, so it changes nothing there) but to keep each out of Qt's shared
+// texture atlas. In the atlas, overlapping sprites are drawn in one draw call,
+// and on this phone's GPU (Asahi, A11) the upper sprite's whole square then
+// hides the one beneath, transparent corners included: a dark box around a
+// koi crossing the lily pad. Separate textures mean separate draw calls,
+// which blend correctly (tested on the phone, 2026-12-16).
 Box {
   id: pond
   pad: 0
@@ -35,11 +43,14 @@ Box {
     asynchronous: true
   }
 
-  // Lily pad, bobbing a pixel now and then.
+  // Lily pad, bobbing a pixel now and then. Drawn above the koi (z), so
+  // they swim under it.
   Image {
     id: lily
+    z: 2
     source: "assets/lily.png"
     smooth: false
+    mipmap: true
     width: 16 * pond.px; height: width
     x: pond.width * 0.62
     y: pond.height * 0.30 + (Math.floor(pond.t * 0.8) % 2)
@@ -55,6 +66,7 @@ Box {
   Repeater {
     model: pond.ripples
     Rectangle {
+      z: 1
       required property var modelData
       readonly property real size: 6 + modelData.age * 7
       x: modelData.x - size / 2; y: modelData.y - size / 4
@@ -80,6 +92,7 @@ Box {
         anchors.fill: parent
         source: "assets/koi-" + fish.kind + "-" + index + ".png"
         smooth: false
+        mipmap: true
         visible: index === fish.frame
       }
     }
@@ -139,6 +152,18 @@ Box {
         f.rotation = Math.atan2(n[1] - h[1], n[0] - h[0]) * 180 / Math.PI
     }
   }
+  // Logged once each time a koi swims in under the pad (for screenshots).
+  property var under: [false, false]
+  function checkUnder() {
+    var fish = [koiA, koiB], u = under.slice(), changed = false
+    for (var i = 0; i < 2; i++) {
+      var f = fish[i]
+      var hit = f.x < lily.x + lily.width * 0.8 && f.x + f.width > lily.x + lily.width * 0.2
+             && f.y < lily.y + lily.height * 0.8 && f.y + f.height > lily.y + lily.height * 0.2
+      if (hit !== u[i]) { u[i] = hit; changed = true; if (hit) p.note("koi " + "ab"[i] + " under the lily") }
+    }
+    if (changed) under = u
+  }
   onWidthChanged: place()
   onHeightChanged: place()
 
@@ -178,6 +203,7 @@ Box {
         pond.ripple(f.x + f.width / 2, f.y + f.height / 2)
       }
       pond.place()
+      pond.checkUnder()
     }
   }
 
