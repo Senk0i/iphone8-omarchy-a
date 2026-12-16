@@ -78,9 +78,15 @@ prepare() { # <stow package> <path under $HOME>
     [[ $(readlink -f "$target") == "$(readlink -f "$src")" ]] && return 0
     backup "$target"; run rm -f "$target"
   elif [[ -e $target ]]; then
-    cmp -s "$target" "$src" || backup "$target"
-    run rm -f "$target"
+    if cmp -s "$target" "$src"; then
+      (( DRY )) && note "~/$2: identical to the repo, would replace with a link"
+    else
+      backup "$target"
+    fi
+    (( DRY )) || rm -f "$target"
   fi
+  (( DRY )) && note "would link ~/$2 -> dotfiles/$1/$2"
+  return 0
 }
 packages=()
 for entry in "${STOWED[@]}"; do
@@ -96,10 +102,14 @@ done
 mapfile -t packages < <(printf '%s\n' "${packages[@]}" | sort -u)
 # --no-folding links files, never whole directories, so apps that write new
 # files next to ours (theme hooks, plugin caches) write into $HOME, not the repo.
-stow_flags=(--dir="$REPO/dotfiles" --target="$HOME" --no-folding --restow)
-(( DRY )) && stow_flags+=(--simulate --verbose=1)
-stow "${stow_flags[@]}" "${packages[@]}"
-note "stowed: ${packages[*]}"
+# A dry run can't hand this to `stow --simulate`: the files above weren't
+# really cleared, so stow would report them as conflicts and abort.
+if (( DRY )); then
+  note "would stow: ${packages[*]}"
+else
+  stow --dir="$REPO/dotfiles" --target="$HOME" --no-folding --restow "${packages[@]}"
+  note "stowed: ${packages[*]}"
+fi
 
 # --- 4. Managed files (copied: Omarchy rewrites them in place) ----------------
 say "Managed configs"

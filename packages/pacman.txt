@@ -19,6 +19,7 @@ openssh
 orchard-keyring
 pacman
 qt6-declarative
+stow
 wgpu-native
 wlroots0.20
 wpewebkit
