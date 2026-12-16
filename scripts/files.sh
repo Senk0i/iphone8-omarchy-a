@@ -12,6 +12,7 @@ STOWED=(
   "labwc .config/labwc/rc.xml"
   "labwc .config/labwc/autostart"
   "fastfetch .config/fastfetch/config.jsonc"
+  "fastfetch .config/fastfetch/halftone.txt"
   "starship .config/starship.toml"
   "fontconfig .config/fontconfig/fonts.conf"
   "qtengine .config/qtengine/config.json"
@@ -38,6 +39,7 @@ MANAGED=(
 MANAGED_DIRS=(
   ".config/omarchy/plugins/halftone-home"   # the Today card (QML)
   ".config/omarchy/themes/halftone"         # palette + wallpaper
+  ".config/omarchy/icons/papercraft"        # icons drawn for apps the set lacks
 )
 
 THEME_STATE=".local/state/omarchy/current/theme.name"

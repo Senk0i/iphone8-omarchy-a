@@ -5,6 +5,8 @@ import qs.Ui
 Panel {
   id: root
   readonly property Component pageContent: Component {
-    Pager { }
+    Pager { host: root.host }
   }
+  // the net panel in the control center's empty space (NetOverlay.qml)
+  NetOverlay { host: root.host }
 }

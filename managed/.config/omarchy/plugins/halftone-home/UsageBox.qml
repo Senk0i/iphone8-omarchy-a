@@ -23,6 +23,7 @@ Box {
     var m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60)
     return "in " + (d ? d + "d " : "") + h + "h " + (m % 60) + "m"
   }
+  readonly property var fetched: u && u.limitsFetchedAt ? new Date(u.limitsFetchedAt) : (p.svc.usageAt ? new Date(p.svc.usageAt) : null)
   function ago(at) {
     if (!at) return ""
     var m = Math.max(0, Math.round((p.svc.now.getTime() - at) / 60000))
@@ -33,7 +34,10 @@ Box {
     var end = new Date(week.resetsAt).getTime()
     return Math.max(0, Math.min(1, 1 - (end - p.svc.now.getTime()) / (7 * 86400000)))
   }
-  readonly property real pace: week && weekGone >= 0 ? Number(week.percent) - weekGone * 100 : NaN
+  // The collector's `percent` is a fraction, 0..1 (it divides Anthropic's
+  // utilization percentage by 100; Omarchy's Agents panel multiplies it back).
+  function pct(limit) { return limit ? Number(limit.percent) * 100 : NaN }
+  readonly property real pace: week && weekGone >= 0 ? pct(week) - weekGone * 100 : NaN
 
   component Meter: Column {
     property string label
@@ -76,8 +80,12 @@ Box {
       Text { text: "claude"; color: root.p.cream; font.family: root.p.mono; font.pixelSize: 10 }
       Text {
         anchors.right: parent.right
-        text: root.u ? root.ago(root.p.svc.usageAt) + (root.u.limitsStale ? " \u00b7 stale" : "") : "\u2026"
-        color: root.p.creamDim; font.family: root.p.mono; font.pixelSize: 8
+        // When Anthropic's numbers were fetched (the collector's own time:
+        // it may answer from its cache), as a clock time and an age.
+        text: root.fetched ? "fetched " + Qt.formatTime(root.fetched, "hh:mm") + " \u00b7 " + root.ago(root.fetched.getTime())
+                             + (root.u && root.u.limitsStale ? " \u00b7 stale" : "") : "\u2026"
+        color: root.u && root.u.limitsStale ? root.p.red : root.p.creamDim
+        font.family: root.p.mono; font.pixelSize: 8
       }
     }
     Text {
@@ -93,12 +101,12 @@ Box {
       spacing: 14
       Meter {
         width: (parent.width - 14) / 2
-        label: "5h"; percent: root.five ? Number(root.five.percent) : NaN
+        label: "5h"; percent: root.pct(root.five)
         sub: root.five ? root.untilText(root.five.resetsAt) : ""
       }
       Meter {
         width: (parent.width - 14) / 2
-        label: "wk"; percent: root.week ? Number(root.week.percent) : NaN
+        label: "wk"; percent: root.pct(root.week)
         barColor: root.p.cream
         sub: root.week ? root.untilText(root.week.resetsAt) : ""
       }
@@ -108,7 +116,7 @@ Box {
       width: (parent.width - 14) / 2
       label: "pace"; percent: root.pace
       barColor: root.p.creamDim
-      marker: root.week ? Number(root.week.percent) / 100 : -1
+      marker: root.week ? Number(root.week.percent) : -1
       sub: isNaN(root.pace) ? "" : (root.pace <= 0 ? "under pace" : "over pace") + " \u00b7 computed"
     }
   }

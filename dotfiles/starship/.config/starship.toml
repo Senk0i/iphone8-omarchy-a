@@ -3,22 +3,25 @@ command_timeout = 200
 format = "[$directory$git_branch$git_status]($style)$character"
 
 [character]
-error_symbol = "[✗](bold cyan)"
-success_symbol = "[❯](bold cyan)"
+error_symbol = "[✗](bold #8c8474)"
+success_symbol = "[❯](bold #c4473a)"
 
 [directory]
 truncation_length = 2
 truncation_symbol = "…/"
-repo_root_style = "bold cyan"
+repo_root_style = "bold #e6dcc4"
 repo_root_format = "[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style) "
+style = "#e6dcc4"
+read_only = " 󰌾"
+read_only_style = "#c4473a"
 
 [git_branch]
 format = "[$branch]($style) "
-style = "italic cyan"
+style = "italic #c4473a"
 
 [git_status]
 format     = '[$all_status]($style)'
-style      = "cyan"
+style      = "#d6b26a"
 ahead      = "⇡${count} "
 diverged   = "⇕⇡${ahead_count}⇣${behind_count} "
 behind     = "⇣${count} "

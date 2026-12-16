@@ -20,6 +20,7 @@ orchard-keyring
 pacman
 qt6-declarative
 stow
+visual-studio-code-bin
 wgpu-native
 wlroots0.20
 wpewebkit

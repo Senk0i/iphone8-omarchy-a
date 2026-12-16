@@ -15,6 +15,7 @@ Item {
 
   readonly property string home: Quickshell.env("HOME")
   readonly property string cacheDir: home + "/.cache/halftone"
+  readonly property string stateDir: home + "/.local/state/halftone"     // choices kept across restarts
 
   // ---------------------------------------------------------------- weather
   // Riverside, CA in °F from Open-Meteo (free, no key).
@@ -38,10 +39,25 @@ Item {
   // Anthropic's OAuth usage endpoint (as Claude Code's /usage does), keeps
   // its own cache and backs off when rate-limited. We only run it and read
   // what it prints; no tokens pass through here.
-  readonly property int usageEvery: 15 * 60 * 1000
+  // Run when the card comes on screen and every 5 minutes while it shows,
+  // never more often (the 60 s tick only runs it once 5 minutes have passed).
+  readonly property int usageEvery: 5 * 60 * 1000
   property var usage: null
   property real usageAt: 0
   property string usageNote: ""
+
+  // ----------------------------------------------------------- watchlist
+  // market.sh: Yahoo's chart endpoint, once an hour (and when the card comes
+  // on screen if the last fetch is older than that). When a fetch fails the
+  // last values stay, marked stale. Timed from the last attempt, so a failing
+  // source is retried hourly, not every minute. A cache
+  // holding another symbol list (the list was changed) is refetched at once.
+  readonly property var symbols: ["SCHD", "VOO", "NVDA", "AAPL", "TSM"]
+  readonly property int marketEvery: 60 * 60 * 1000
+  readonly property string marketScript: String(Qt.resolvedUrl("market.sh")).replace(/^file:\/\//, "")
+  property var market: null
+  property real marketAt: 0             // last attempt
+  readonly property var stocks: market ? market.stocks : null
 
   // A clock the pages can bind to (minute resolution is plenty).
   property date now: new Date()
@@ -54,6 +70,7 @@ Item {
     if ((force || stale(weatherAt, weatherEvery)) && !weatherProc.running) weatherProc.running = true
     if ((force || stale(sysAt, sysEvery)) && !sysProc.running) sysProc.running = true
     if ((force || stale(usageAt, usageEvery)) && !usageProc.running) usageProc.running = true
+    if ((force || stale(marketAt, marketEvery)) && !marketProc.running) marketProc.running = true
   }
 
   onLiveChanged: if (live) refresh(false)
@@ -67,6 +84,7 @@ Item {
   Component.onCompleted: {
     mkdir.running = true
     weatherCache.reload()
+    marketCache.reload()
     shellProc.running = true
   }
 
@@ -82,7 +100,26 @@ Item {
 
   Process {
     id: mkdir
-    command: ["mkdir", "-p", data.cacheDir]
+    command: ["mkdir", "-p", data.cacheDir, data.stateDir]
+  }
+
+  FileView {
+    id: marketCache
+    path: data.cacheDir + "/market.json"
+    printErrors: false
+    onLoaded: {
+      try {
+        var m = JSON.parse(text())
+        var same = m.symbols && m.symbols.join(" ") === data.symbols.join(" ")
+        data.market = same ? m : null
+        data.marketAt = same ? (m.fetchedAt || 0) : 0
+      } catch (e) { }
+    }
+  }
+  Process {
+    id: marketProc
+    command: ["bash", data.marketScript, data.cacheDir + "/market.json"].concat(data.symbols)
+    onExited: marketCache.reload()
   }
 
   // Weather: curl writes the cache atomically; the FileView picks it up.

@@ -1,4 +1,7 @@
 import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Wayland
 
 // The card: three full-height pages, paged vertically (left/right belongs to
 // the home screen's own pages). Today caps a card at its viewport's height,
@@ -22,32 +25,77 @@ Item {
   readonly property color rule: "#3a3631"
   readonly property color red: "#c4473a"
   readonly property color redDim: "#a5554a"
+  readonly property color green: "#8ea36b"         // the lily pad's green, for gains
   readonly property color selection: "#3a2723"
   readonly property string mono: "JetBrainsMono Nerd Font"
 
   // Tags every log line, so a log (and rice/perf.sh) can tell which build of
   // the card the running shell actually loaded.
-  readonly property string build: "main-5"
+  readonly property string build: "city-3"
   function note(msg) { console.log("halftone[" + build + "]: " + msg) }
 
   readonly property alias svc: dataService
   Data { id: dataService; live: pager.live }
 
-  // Whether the card is actually on screen: Today is a page of a horizontal
-  // ListView, so its delegates stay alive (and "visible") while another page
-  // shows. Animations and refreshes run only while `live` is true.
-  property bool live: false
+  // Whether the card is actually on screen. Animations and refreshes run
+  // only while `live` is true, so every way of leaving it must count:
+  //  - Today out of view: Today is a page of a horizontal ListView whose
+  //    delegates stay alive (and "visible") while another page shows;
+  //  - an app window over the home screen (Home's own test for its keyboard
+  //    focus: any toplevel that is not minimised);
+  //  - the screen off: omarchy-powerd blanks it through the backlight's
+  //    bl_power (0 = on), a sysfs file read once a second (no process);
+  //  - the lock screen over it: the shell's own test, host.shell.homeLocked()
+  //    (Today cards are handed `host`), asked in the same once-a-second tick.
+  property bool onToday: false
+  readonly property bool appInFront: ToplevelManager.toplevels.values.some(function(t) { return !t.minimized })
+  property bool screenOn: true
+  property var host: null
+  property bool locked: false
+  readonly property bool live: onToday && !appInFront && screenOn && !locked
+  property string blPowerPath: ""
+  Process {
+    running: true
+    command: ["sh", "-c", "ls /sys/class/backlight/*/bl_power 2>/dev/null | head -n 1"]
+    stdout: StdioCollector { onStreamFinished: pager.blPowerPath = text.trim() }
+  }
+  FileView { id: blPower; path: pager.blPowerPath; printErrors: false }
   Timer {
     interval: 1000; running: true; repeat: true; triggeredOnStart: true
     onTriggered: {
       var w = pager.Window.window
-      if (!w || !w.visible || pager.width <= 0) { pager.live = false; return }
-      var p = pager.mapToItem(null, 0, 0)
-      pager.live = p.x > -pager.width / 2 && p.x < w.width - pager.width / 2
+      if (!w || !w.visible || pager.width <= 0) pager.onToday = false
+      else {
+        var p = pager.mapToItem(null, 0, 0)
+        pager.onToday = p.x > -pager.width / 2 && p.x < w.width - pager.width / 2
+      }
+      if (pager.blPowerPath) {
+        blPower.reload()
+        var v = blPower.text().trim()
+        pager.screenOn = v === "" || v === "0"
+      }
+      gotoFile.reload()
+      var sh = pager.host ? pager.host.shell : null
+      pager.locked = !!(sh && typeof sh.homeLocked === "function" && sh.homeLocked())
     }
   }
-  onLiveChanged: note("live=" + live + " page=" + current + " size=" + width + "x" + height)
+  onLiveChanged: note("live=" + live + " page=" + current + " size=" + width + "x" + height
+                      + " (today=" + onToday + " app=" + appInFront + " screen=" + screenOn + " locked=" + locked + ")")
   Component.onCompleted: note("loaded")
+
+  // A test hook, for screenshots and measurements from a terminal:
+  //   echo 1 > ~/.local/state/halftone/goto      turns the card to page 1
+  // (re-read in the once-a-second tick: a watch would miss a file created
+  // after the card started; nothing else writes it).
+  FileView {
+    id: gotoFile
+    path: pager.svc.stateDir + "/goto"
+    printErrors: false
+    onLoaded: {
+      var n = parseInt(text())
+      if (n >= 0 && n < pager.count && n !== pager.current) { pager.current = n; pager.note("goto page=" + n) }
+    }
+  }
 
   // ---------------------------------------------------------------- paging
   readonly property int count: 3
@@ -168,22 +216,6 @@ Item {
   }
 
   Component { id: mainPage; MainPage { p: pager } }
-  Component { id: comicPage; Placeholder { title: "COMIC"; note: "next: comic page" } }
-  Component { id: cityPage; Placeholder { title: "CITY"; note: "after that: city page" } }
-
-  component Placeholder: Rectangle {
-    property bool live: false
-    property string title
-    property string note
-    color: pager.ink
-    border.color: pager.cream
-    border.width: 1
-    anchors.rightMargin: 10
-    Column {
-      anchors.centerIn: parent
-      spacing: 8
-      Text { anchors.horizontalCenter: parent.horizontalCenter; text: title; color: pager.cream; font.family: pager.mono; font.pixelSize: 28; font.bold: true }
-      Text { anchors.horizontalCenter: parent.horizontalCenter; text: note; color: pager.red; font.family: pager.mono; font.pixelSize: 11 }
-    }
-  }
+  Component { id: comicPage; ComicPage { p: pager } }
+  Component { id: cityPage; CityPage { p: pager } }
 }
