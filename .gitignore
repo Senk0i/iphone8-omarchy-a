@@ -1,0 +1,62 @@
+# This repo only holds files copied in on purpose (see capture.sh). These
+# patterns are a second line of defence: none of this may ever be committed.
+
+# Claude Code / agent logins and history
+.claude/
+.claude.json
+.credentials.json
+**/.claude/
+**/.claude.json
+.codex/
+.gemini/
+.hermes/
+.pi/
+.agents/
+**/omarchy/agents/accounts/
+
+# SSH keys and config (incl. the Orchard key on the host)
+.ssh/
+**/.ssh/
+id_rsa*
+id_ed25519*
+id_ecdsa*
+*.pem
+*.key
+**/orchard/private/
+
+# GitHub CLI token (gh stores it in plain text here)
+**/gh/hosts.yml
+**/.config/gh/
+
+# Wi-Fi / network connection files (contain passphrases)
+**/NetworkManager/system-connections/
+*.nmconnection
+**/iwd/
+*.psk
+
+# Browser profiles
+**/mozilla/
+**/.mozilla/
+**/firefox/
+**/chromium/
+**/google-chrome/
+**/omafox/
+
+# API keys and env files (Job 2 keeps any keys in widgets.env, never committed)
+.env
+.env.*
+*.env
+**/secrets/
+*secret*
+*token*
+!scripts/secret-scan.sh
+
+# Device secrets
+**/etc/orchard/pin
+**/etc/orchard/boot-entry
+
+# Not part of the backup
+rice-refs/
+scp-test.txt
+*.bak
+*.orig
