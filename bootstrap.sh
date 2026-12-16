@@ -92,13 +92,6 @@ packages=()
 for entry in "${STOWED[@]}"; do
   read -r pkg path <<<"$entry"; prepare "$pkg" "$path"; packages+=("$pkg")
 done
-for entry in "${STOWED_DIRS[@]}"; do
-  read -r pkg dir <<<"$entry"
-  [[ -d $REPO/dotfiles/$pkg ]] || continue
-  while IFS= read -r -d '' f; do prepare "$pkg" "${f#$REPO/dotfiles/$pkg/}"; done \
-    < <(find "$REPO/dotfiles/$pkg" \( -type f -o -type l \) -print0)
-  packages+=("$pkg")
-done
 mapfile -t packages < <(printf '%s\n' "${packages[@]}" | sort -u)
 # --no-folding links files, never whole directories, so apps that write new
 # files next to ours (theme hooks, plugin caches) write into $HOME, not the repo.
@@ -122,6 +115,27 @@ for path in "${MANAGED[@]}"; do
   run cp "$src" "$target"
   note "restored ~/$path"
 done
+
+# Whole folders (the rice's plugin and theme): copied as real files, since
+# Omarchy refuses symlinks in a plugin folder. A folder that differs is
+# backed up, then replaced, so files deleted from the repo go away too.
+plugins_changed=0
+for dir in "${MANAGED_DIRS[@]}"; do
+  src="$REPO/managed/$dir" target="$HOME/$dir"
+  [[ -d $src ]] || continue
+  if [[ -d $target && ! -L $target ]] && diff -rq "$src" "$target" >/dev/null 2>&1; then continue; fi
+  [[ -e $target ]] && backup "$target"
+  run rm -rf "$target"
+  run mkdir -p "$(dirname "$target")"
+  run cp -r "$src" "$target"
+  note "restored ~/$dir/"
+  [[ $dir == .config/omarchy/plugins/* ]] && plugins_changed=1
+done
+# Tell a running shell to pick up plugin changes (as omarchy-plugin-add does).
+if (( plugins_changed && ! DRY )) && command -v omarchy-shell >/dev/null; then
+  export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)} OMARCHY_PATH=${OMARCHY_PATH:-/usr/share/omarchy}
+  omarchy-shell shell rescanPlugins >/dev/null 2>&1 && note "shell rescanned plugins" || true
+fi
 
 # --- 5. PATH: ~/.local/bin for the shell AND the desktop ----------------------
 say "PATH"

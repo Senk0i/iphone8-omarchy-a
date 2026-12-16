@@ -1,0 +1,38 @@
+# halftone: charcoal paper, cream ink, one muted red. An original palette
+# for the comic-panel home screen on the iPhone 8 (D201).
+mode = "dark"
+
+# Red is the accent (labels, highlights, the keyboard); the borders of every
+# card and popup are cream, set by hyprland_active_border below.
+accent = "#c4473a"
+selection = "#3a2723"
+muted = "#4a4540"
+
+background = "#161513"
+dark_background = "#100f0e"
+darker_background = "#0a0a09"
+lighter_background = "#211f1c"
+
+foreground = "#e6dcc4"
+dark_foreground = "#8c8474"
+light_foreground = "#efe6d1"
+bright_foreground = "#f7f0de"
+
+red = "#c4473a"
+yellow = "#d6b26a"
+orange = "#c97b4b"
+green = "#8fa06a"
+cyan = "#6f9893"
+blue = "#7f8ea6"
+magenta = "#a77b8a"
+brown = "#6b4a39"
+
+bright_red = "#dc5a4b"
+bright_yellow = "#e6c684"
+bright_green = "#a7b886"
+bright_cyan = "#8ab3ad"
+bright_blue = "#9aa9c0"
+bright_magenta = "#c098a6"
+
+# Cream outlines on cards, popups and the lock screen (instead of the accent).
+hyprland_active_border = "#e6dcc4"

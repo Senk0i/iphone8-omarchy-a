@@ -31,12 +31,13 @@ MANAGED=(
   ".config/mimeapps.list"              # xdg-mime / omarchy-default-*
 )
 
-# Whole directories stowed as-is (Job 2's user plugins, themes and
-# backgrounds go here once they exist). Format: "<stow package> <dir>".
-STOWED_DIRS=(
-  "omarchy-plugins .config/omarchy/plugins"
-  "omarchy-themes .config/omarchy/themes"
-  "omarchy-backgrounds .config/omarchy/backgrounds"
+# MANAGED_DIRS: whole folders copied in and out, never linked. Omarchy
+# refuses symlinks inside a plugin folder (omarchy-plugin-validate; the
+# registry's scan skips them), and omarchy-theme-set copies a theme into
+# ~/.local/state/omarchy/current, where stow's relative links would break.
+MANAGED_DIRS=(
+  ".config/omarchy/plugins/halftone-home"   # the Today card (QML)
+  ".config/omarchy/themes/halftone"         # palette + wallpaper
 )
 
 THEME_STATE=".local/state/omarchy/current/theme.name"

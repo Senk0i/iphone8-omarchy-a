@@ -25,17 +25,17 @@ for entry in "${STOWED[@]}"; do
   copy_in "$live" "dotfiles/$pkg/$path"
 done
 
-for entry in "${STOWED_DIRS[@]}"; do
-  read -r pkg dir <<<"$entry"
-  [[ -d "$HOME/$dir" ]] || continue
-  while IFS= read -r -d '' f; do
-    rel=${f#$HOME/}
-    copy_in "$f" "dotfiles/$pkg/$rel"
-  done < <(find "$HOME/$dir" \( -type f -o -type l \) -print0)
-done
-
 echo "Managed files:"
 for path in "${MANAGED[@]}"; do copy_in "$HOME/$path" "managed/$path"; done
+# Whole folders: mirror live -> repo, including deletions.
+for dir in "${MANAGED_DIRS[@]}"; do
+  [[ -d $HOME/$dir ]] || { echo "  skip (missing): $dir/"; continue; }
+  if ! diff -rq "$HOME/$dir" "managed/$dir" >/dev/null 2>&1; then
+    rm -rf "managed/$dir"; mkdir -p "$(dirname "managed/$dir")"
+    cp -r "$HOME/$dir" "managed/$dir"
+    echo "  updated: managed/$dir/"
+  fi
+done
 if [[ -f $HOME/$THEME_STATE ]]; then
   cmp -s "$HOME/$THEME_STATE" managed/theme.name || { cp "$HOME/$THEME_STATE" managed/theme.name; echo "  updated: managed/theme.name"; }
 fi

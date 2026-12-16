@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "halftone.home",
+  "name": "Halftone home",
+  "version": "0.1.0",
+  "author": "Senk0i",
+  "description": "Comic-panel home pages for the Today screen: main, comic and city, paged vertically",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Halftone home",
+    "description": "Comic-panel pages for the Today screen (not meant for the bar)",
+    "category": "Info",
+    "allowMultiple": false
+  }
+}

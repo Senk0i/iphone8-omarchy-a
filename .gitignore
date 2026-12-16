@@ -60,3 +60,7 @@ rice-refs/
 scp-test.txt
 *.bak
 *.orig
+
+# Python bytecode from the art scripts
+__pycache__/
+*.pyc
