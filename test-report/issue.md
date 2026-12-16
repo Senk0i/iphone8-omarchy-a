@@ -34,10 +34,10 @@ Tested on the device on 2026-12-16, over SSH. The interactive items were checked
 
 **Battery gauge recalculated when the charger connected:** the reported level jumped **78 % → 57 %**. The full-capacity estimate (`energy_full`) dropped **4.98 Wh → 3.87 Wh**, and `energy_now` went from 3.68 to 2.12 Wh. The cell didn't drain; the gauge re-estimated on plug-in, possibly because this is an aged pack (1184 cycles).
 
-## Software issues (filed separately on omarchy-a)
+## Software issues (existing omarchy-a issues, confirmed here)
 
-- OrchardLinux/omarchy-a#`<N>`: Desktop "add Claude account" fails on D201: `mise` missing, and `~/.local/bin` only on PATH via `~/.bashrc`
-- OrchardLinux/omarchy-a#`<N>`: `scp`/SFTP don't work: dropbear's `/usr/libexec/sftp-server` doesn't exist and `scp` isn't installed (workaround confirmed)
+- **OrchardLinux/omarchy-a#403**: Agents → Add → Claude stops with "Couldn't add the Claude account – Installing the Claude CLI didn't finish". `omarchy-a` 0.6.2-1 still doesn't depend on `mise-bin` (2026.12.9-1 is in `[omarchy]` but not installed). A second cause, added there: the desktop's PATH is fixed at `/usr/local/bin:/usr/bin` by `arch-ipad-login-session`, so even a natively installed `claude` in `~/.local/bin` (which works on the 16K kernel) isn't found by the panel.
+- **OrchardLinux/omarchy-a#255**: no `sftp-server`, so `scp`/`sftp` fail. Here the cause is that dropbear's compiled-in subsystem path `/usr/libexec/sftp-server` doesn't exist, and `openssh` isn't installed. The workaround (`openssh` + a symlink) is confirmed with `scp` from the host; details are in a comment there.
 
 ## Still untested
 

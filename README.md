@@ -136,8 +136,8 @@ From the test report in `test-report/` (filed upstream):
 |---|---|
 | **No audio** (speaker and mic): no sound card on D201, while the iPhone 8 Plus (`d21`, #898) has its CS42L75 codec working. | None yet; probably missing from D201's device tree or board config. |
 | **No vibration**: no haptic driver. | None. |
-| **Desktop "add Claude account" fails** ("Installing the Claude CLI didn't finish"): it uses `mise`, which isn't installed, and the desktop's PATH lacks `~/.local/bin`. | Install Claude Code with the native installer and add `~/.local/bin` to the desktop PATH. `bootstrap.sh` does both. |
-| **scp/SFTP fail**: dropbear expects `/usr/libexec/sftp-server`, which doesn't exist; no `scp`. | `pacman -S openssh` + `ln -sf /usr/lib/ssh/sftp-server /usr/libexec/sftp-server` (in `bootstrap.sh`; confirmed working). |
+| **Desktop "add Claude account" fails** ("Installing the Claude CLI didn't finish"): it installs CLIs with `mise`, but `omarchy-a` doesn't depend on `mise-bin` (it is in `[omarchy]`, just not installed), and the desktop's PATH lacks `~/.local/bin` (OrchardLinux/omarchy-a#403). | Install Claude Code with the native installer and add `~/.local/bin` to the desktop PATH. `bootstrap.sh` does both. (`sudo pacman -S mise-bin` fixes only the install step.) |
+| **scp/SFTP fail**: dropbear expects `/usr/libexec/sftp-server`, which doesn't exist; no `scp` (OrchardLinux/omarchy-a#255). | `pacman -S openssh` + `ln -sf /usr/lib/ssh/sftp-server /usr/libexec/sftp-server` (in `bootstrap.sh`; confirmed working). |
 | **Doesn't charge from the laptop's USB port** (stays at about -600 mA). | Use a wall charger: about +420–530 mA. |
 | **Battery % jumps when the charger connects** (78 % → 57 % seen; the full-capacity estimate went 4.98 → 3.87 Wh). The gauge re-estimates; the pack is at 1184 cycles, about 72 % of design. | Cosmetic; read the level after a few minutes on charge. |
 | Rotation lags 1–2 s, once about 3 s. | Lock rotation (`omarchy-rotation-lock on`) if it gets in the way. |
