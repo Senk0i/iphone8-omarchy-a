@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 
-// The card: three full-height pages, paged vertically (left/right belongs to
+// The card: four full-height pages, paged vertically (left/right belongs to
 // the home screen's own pages). Today caps a card at its viewport's height,
 // so asking for more than that makes the card exactly one screen tall and
 // leaves Today's own Flickable nothing to scroll: the vertical drag is ours.
@@ -40,7 +40,7 @@ Item {
 
   // Tags every log line, so a log (and rice/perf.sh) can tell which build of
   // the card the running shell actually loaded.
-  readonly property string build: "city-9"
+  readonly property string build: "sec-4"
   function note(msg) { console.log("halftone[" + build + "]: " + msg) }
 
   // Strip mode: the halftone home screen (plugins/halftone-homescreen) shows
@@ -53,8 +53,9 @@ Item {
   property int stripPage: 0
   property bool stripLocked: false  // the home screen's lock (or idle) signal
   signal gotoRequested(int page)
-  // the horizontal home screen's order, as in the reference: City first
-  readonly property var pageComponents: [cityPage, comicPage, mainPage]
+  // the horizontal home screen's order, as in the reference: City first,
+  // then Sec after Main
+  readonly property var pageComponents: [cityPage, comicPage, mainPage, secPage]
 
   readonly property alias svc: dataService
   Data { id: dataService; live: pager.live }
@@ -129,7 +130,7 @@ Item {
   }
 
   // ---------------------------------------------------------------- paging
-  readonly property int count: 3
+  readonly property int count: 4
   property int current: 0
   property int dir: 0              // +1 towards the next page, -1 the previous
   property real fold: 0            // 0 flat .. 1 turned
@@ -179,7 +180,7 @@ Item {
   // Pages: loaded when current or one away, so a turn never waits on a build.
   Repeater {
     id: pages
-    model: pager.strip ? [] : [mainPage, comicPage, cityPage]
+    model: pager.strip ? [] : [mainPage, comicPage, cityPage, secPage]
     delegate: Item {
       id: slot
       required property var modelData
@@ -251,4 +252,5 @@ Item {
   Component { id: mainPage; MainPage { p: pager } }
   Component { id: comicPage; ComicPage { p: pager } }
   Component { id: cityPage; CityPage { p: pager } }
+  Component { id: secPage; SecPage { p: pager } }
 }
