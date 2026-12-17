@@ -4,7 +4,7 @@
   "name": "Halftone home",
   "version": "0.1.0",
   "author": "Senk0i",
-  "description": "Comic-panel home pages for the Today screen: main, comic and city, paged vertically",
+  "description": "Comic-panel home pages for the Today screen: main, comic, city and sec, paged vertically",
   "kinds": ["bar-widget"],
   "entryPoints": { "barWidget": "BarWidget.qml" },
   "barWidget": {

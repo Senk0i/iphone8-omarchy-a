@@ -16,7 +16,7 @@ plus the runbook and `bootstrap.sh` to put it all back after a reinstall.
 <img src="docs/screenshots/lock.png" width="190" alt="Lock screen">
 </p>
 
-<p align="center"><sub>Swipe left: City → Comic → Main → all apps.</sub></p>
+<p align="center"><sub>Swipe left: City → Comic → Main → Sec → all apps.</sub></p>
 
 **Inspiration:** the design is based on the Omarchy home screen by
 [@simonschubert](https://x.com/simonschubert), rebuilt for the iPhone 8.
@@ -69,6 +69,15 @@ itself, swiped sideways (see below). The pages:
   comic page. To preview a weather, write e.g.
   `{"weather_code":65,"wind_gusts_10m":45}` to
   `~/.local/state/halftone/weather-test`; delete it to go back.
+- **Sec:** radios (and whether any can do monitor mode: the built-in
+  brcmfmac cannot; a **CAPTURE** button appears when an interface that can
+  shows up), nearby Wi-Fi from NetworkManager (scanned when the page opens;
+  open and WEP networks in red), the LAN (`ip neigh`; **SWEEP** pings the
+  /24, or runs `nmap -sn` when installed; private MACs tagged `rand`), the
+  newest captures in `~/caps` (tap one to run aircrack-ng with a list from
+  `~/caps/wordlists`) and tiles for aircrack, nmap, tcpdump and `~/caps`
+  that open foot with a cheat sheet (`sec-tool.sh`). Tools:
+  `sudo pacman -S aircrack-ng nmap tcpdump`.
 - **Control center:** the net panel (Wi-Fi signal, tap-to-reveal IP, SSH
   sessions, last login, listening ports) sits in the empty space under the
   tiles. With the horizontal home screen it shows once the center is open
