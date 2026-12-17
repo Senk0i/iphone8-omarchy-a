@@ -22,7 +22,7 @@ Item {
   readonly property string place: "riverside"
   readonly property string weatherUrl: "https://api.open-meteo.com/v1/forecast"
     + "?latitude=33.9533&longitude=-117.3962"
-    + "&current=temperature_2m,apparent_temperature,weather_code,is_day,relative_humidity_2m,wind_speed_10m"
+    + "&current=temperature_2m,apparent_temperature,weather_code,is_day,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m"
     + "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max"
     + "&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles&forecast_days=3"
   readonly property int weatherEvery: 30 * 60 * 1000
@@ -131,7 +131,7 @@ Item {
       try {
         var w = JSON.parse(text())
         data.weather = w
-        data.weatherAt = w.current && w.current.wind_speed_10m !== undefined ? (w._fetchedAt || 0) : 0
+        data.weatherAt = w.current && w.current.wind_gusts_10m !== undefined ? (w._fetchedAt || 0) : 0
       } catch (e) { }
     }
   }

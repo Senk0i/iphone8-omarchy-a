@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""City page art: a rainy halftone skyline with lit windows, and a halftone
-close-up of an eye, with the rain drawn into the skyline. Original drawings,
-generated here.
+"""City page art: a halftone skyline with lit windows, one per weather
+(clear by day and by night, cloudy, storm, fog), and a halftone close-up of
+an eye. Drawn here by script.
 
-    python3 city.py      -> assets/city-sky.png, assets/city-eye.png
+    python3 city.py      -> assets/city-sky-<weather>.png, assets/city-eye.png
 """
 import math
 import random
@@ -27,16 +27,46 @@ def windows(cv, x, y, w, h, cols, rows, rng, lit=0.55, color=CREAM, ww=None, wh=
                 cv.rect(x + i * gx + (gx - ww) / 2, y + j * gy + (gy - wh) / 2, ww, wh, color)
 
 
-def sky():
+def sky_field(kind, W, H):
+    """The sky behind the buildings, as a halftone density field, per weather."""
+    clouds = [(80, 30, 46), (140, 18, 40), (560, 40, 54), (620, 20, 44), (360, 150, 36), (420, 140, 30)]
+    storm = clouds + [(250, 10, 60), (330, 40, 50), (470, 15, 58), (20, 70, 40), (650, 90, 40), (200, 110, 34)]
+    if kind == "clear-night":
+        return lambda x, y: 0.10 + 0.24 * smooth(0, H * 0.95, y) + 0.04 * fbm(x / 60, y / 60, 3)
+    if kind == "clear-day":
+        return lambda x, y: 0.62 + 0.22 * smooth(0, H, y) + 0.05 * fbm(x / 60, y / 60, 3)
+    if kind == "storm":
+        return lambda x, y: (0.10 + 0.20 * smooth(0, H * 0.9, y) + 0.08 * fbm(x / 50, y / 50, 5)
+                             + 0.40 * max(0.0, cloud_field(x, y, storm)))
+    # cloudy and fog
+    return lambda x, y: (0.18 + 0.30 * smooth(0, H * 0.9, y) + 0.08 * fbm(x / 60, y / 60, 3)
+                         + 0.45 * max(0.0, cloud_field(x, y, clouds)))
+
+
+def sky(kind):
+    """One skyline per weather: clear-day, clear-night, cloudy, storm, fog.
+    The buildings are the same in each (same seed); the weather that moves
+    (rain, snow, wind, lightning) is drawn live by CityWeather.qml."""
     W, H = 329 * S, 225 * S
     rng = random.Random(14)
+    day = kind == "clear-day"
     cv = Canvas(W, H, background=INK_DEEP)
-    # the sky: dark, lifting towards a hazy horizon, with heavy cloud puffs
-    puffs = [(80, 30, 46), (140, 18, 40), (560, 40, 54), (620, 20, 44), (360, 150, 36), (420, 140, 30)]
-    def sky_f(x, y):
-        c = max(0.0, cloud_field(x, y, puffs))
-        return 0.18 + 0.30 * smooth(0, H * 0.9, y) + 0.08 * fbm(x / 60, y / 60, 3) + 0.45 * c
-    cv.halftone(sky_f, CREAM_DIM, cell=5.0, angle=45, max_r=0.55)
+    cv.halftone(sky_field(kind, W, H), CREAM_DIM, cell=5.0, angle=45, max_r=0.55)
+
+    if kind == "clear-night":
+        # stars, and a crescent moon cut from the sky colour
+        srng = random.Random(5)
+        for _ in range(46):
+            sx, sy = srng.uniform(0, W), srng.uniform(0, H * 0.55)
+            cv.circle(sx, sy, srng.choice((0.9, 1.2, 1.2, 1.8)), CREAM if srng.random() < 0.5 else CREAM_DIM)
+        cv.circle(452, 74, 22, CREAM)
+        cv.circle(463, 66, 20, INK_DEEP)
+    if day:
+        # the sun: a halftone glow round a solid disc
+        cv.halftone(lambda x, y: max(0.0, 1 - math.hypot(x - 450, y - 80) / 90) * 0.9, CREAM,
+                    cell=4.0, angle=45, max_r=0.55, bounds=(350, 0, 550, 180))
+        cv.circle(450, 80, 30, CREAM)
+    lit = 0.35 if day else 1.0                       # fewer lit windows by day
 
     base = H                                         # the buildings run off the bottom
     # far row: low halftone blocks with sparse windows
@@ -44,7 +74,7 @@ def sky():
     while x < W:
         w = rng.uniform(40, 80); h = rng.uniform(120, 220)
         cv.rect(x, base - h, w, h, "#2a2723")
-        windows(cv, x + 6, base - h + 10, w - 12, h - 14, int(w // 10), int(h // 14), rng, lit=0.25,
+        windows(cv, x + 6, base - h + 10, w - 12, h - 14, int(w // 10), int(h // 14), rng, lit=0.25 * lit,
                 color=CREAM_DIM, ww=3, wh=4)
         x += w + rng.uniform(-6, 4)
 
@@ -55,7 +85,7 @@ def sky():
         cv.rect(bx, top, bw, bh, INK)
         cv.halftone(lambda px, py, t=top: 0.25 + 0.35 * smooth(t, base, py), CREAM_DIM, cell=3.2,
                     angle=45, max_r=0.45, bounds=(bx, top, bx + bw, base))
-        windows(cv, bx + 5, top + 8, bw - 10, bh - 10, int(bw // 9), int(bh // 11), rng, lit=0.6,
+        windows(cv, bx + 5, top + 8, bw - 10, bh - 10, int(bw // 9), int(bh // 11), rng, lit=0.6 * lit,
                 ww=4, wh=5)
         if rng.random() < 0.7:
             ax = bx + bw * rng.uniform(0.3, 0.7)
@@ -67,7 +97,8 @@ def sky():
     cv.rect(lx, base - lh, lw, lh, INK_DEEP)
     for j in range(int(lh // 20)):
         for i in range(5):
-            cv.rect(lx + 10 + i * 24, base - lh + 14 + j * 20, 10, 12, CREAM if rng.random() < 0.85 else "#3a3631")
+            on = rng.random() < (0.85 if not day else 0.45)
+            cv.rect(lx + 10 + i * 24, base - lh + 14 + j * 20, 10, 12, CREAM if on else "#3a3631")
     # its crown: a dotted rim
     for i in range(16):
         cv.rect(lx + 4 + i * 8, base - lh - 10, 4, 6, CREAM)
@@ -77,19 +108,16 @@ def sky():
     cv.rect(rx, base - rh, rw, rh, INK)
     for j in range(int(rh // 12)):
         for i in range(int(rw // 9)):
-            if rng.random() < 0.7:
+            if rng.random() < 0.7 * (0.6 if day else 1.0):
                 cv.rect(rx + 4 + i * 9, base - rh + 6 + j * 12, 5, 6, CREAM_DIM if rng.random() < 0.6 else CREAM)
     cv.rect(rx, base - rh, 3, rh, CREAM_DIM)
 
-    # rain, drawn in: long slanted streaks over everything, a few brighter
-    # (static: moving rain on this GPU faulted it)
-    for _ in range(260):
-        x0 = rng.uniform(0, W + 40); y0 = rng.uniform(-20, H)
-        ln = rng.uniform(14, 34)
-        col = CREAM if rng.random() < 0.3 else CREAM_DIM
-        cv.path(f"M{x0:.1f},{y0:.1f} l{-ln * 0.28:.1f},{ln:.1f}", stroke=col, sw=1.5, extra='opacity="0.6"')
+    if kind == "fog":
+        # low fog: halftone banks across the lower towers, thickest near the ground
+        cv.halftone(lambda x, y: clamp(0.15 + 0.75 * smooth(H * 0.35, H, y) * (0.7 + 0.3 * fbm(x / 70, y / 30, 9))),
+                    CREAM_DIM, cell=4.0, angle=0, max_r=0.6, bounds=(0, H * 0.3, W, H))
 
-    cv.save(OUT / "city-sky.png")
+    cv.save(OUT / f"city-sky-{kind}.png")
 
 
 def eye():
@@ -151,5 +179,6 @@ def eye():
 
 
 if __name__ == "__main__":
-    sky()
+    for k in ("clear-day", "clear-night", "cloudy", "storm", "fog"):
+        sky(k)
     eye()

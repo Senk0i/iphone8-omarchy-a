@@ -10,6 +10,7 @@ Box {
   id: root
   property bool live: false
   pad: 0
+  insetForSlant: false              // the cream band runs up to the slanted edge
   readonly property int every: 30 * 60 * 1000
   readonly property string cache: p.svc.cacheDir + "/hn.json"
   readonly property string script: String(Qt.resolvedUrl("hn.sh")).replace(/^file:\/\//, "")
@@ -47,22 +48,24 @@ Box {
   // header: cream band, bold title, a red mark
   Rectangle {
     id: head
-    width: parent.width; height: 24
+    // taller by the slant, with the title kept in the straight part below it
+    width: parent.width; height: 24 + Math.max(root.tl, root.tr)
     color: root.p.cream
+    readonly property real mid: height - 12
     Text {
-      anchors.left: parent.left; anchors.leftMargin: 8; anchors.verticalCenter: parent.verticalCenter
+      anchors.left: parent.left; anchors.leftMargin: 8; anchors.verticalCenter: parent.top; anchors.verticalCenterOffset: head.mid
       text: "HACKER NEWS"
       color: root.p.ink; font.family: root.p.mono; font.pixelSize: 12; font.bold: true
     }
     Text {
-      anchors.right: mark.left; anchors.rightMargin: 5; anchors.verticalCenter: parent.verticalCenter
+      anchors.right: mark.left; anchors.rightMargin: 5; anchors.verticalCenter: parent.top; anchors.verticalCenterOffset: head.mid
       visible: !!root.hn && root.hn.stale
       text: "stale"
       color: root.p.red; font.family: root.p.mono; font.pixelSize: 8
     }
     Rectangle {
       id: mark
-      anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter
+      anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.top; anchors.verticalCenterOffset: head.mid
       width: 15; height: 15
       color: root.p.red; border.color: root.p.ink; border.width: 1
       Text { anchors.centerIn: parent; text: "Y"; color: root.p.ink; font.family: root.p.mono; font.pixelSize: 10; font.bold: true }

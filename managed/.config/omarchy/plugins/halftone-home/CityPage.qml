@@ -9,7 +9,13 @@ Item {
   required property var p
   property bool live: false
 
+  // The gutter between the middle and bottom rows is ruled at a slant, as in
+  // a comic page: it rises `rise` points across the page, and is that thick.
+  readonly property real rise: 10
+  function slantAt(x) { return rise * x / Math.max(1, col.width) }
+
   ColumnLayout {
+    id: col
     anchors.fill: parent
     anchors.rightMargin: 10           // room for the page dots
     spacing: 7
@@ -28,9 +34,14 @@ Item {
       Layout.maximumHeight: 134
       Layout.fillHeight: false        // a row layout takes fillHeight from its children otherwise
       spacing: 7
-      AgentsBox { p: page.p; Layout.fillWidth: true; Layout.fillHeight: true; pad: 9 }
+      AgentsBox {
+        id: agents
+        p: page.p; Layout.fillWidth: true; Layout.fillHeight: true; pad: 9
+        bl: page.slantAt(x); br: page.slantAt(x + width)
+      }
       Box {
         p: page.p; pad: 0
+        bl: page.slantAt(x); br: page.slantAt(x + width)
         Layout.preferredWidth: 144; Layout.fillHeight: true
         Image {
           anchors.fill: parent
@@ -45,9 +56,16 @@ Item {
     RowLayout {
       Layout.fillWidth: true
       Layout.fillHeight: true
+      Layout.topMargin: -col.spacing   // the slant itself is the gutter
       spacing: 7
-      SysMini { p: page.p; Layout.preferredWidth: 132; Layout.fillHeight: true }
-      HackerNews { p: page.p; live: page.live; Layout.fillWidth: true; Layout.fillHeight: true }
+      SysMini {
+        p: page.p; Layout.preferredWidth: 132; Layout.fillHeight: true
+        tl: page.rise - page.slantAt(x); tr: page.rise - page.slantAt(x + width)
+      }
+      HackerNews {
+        p: page.p; live: page.live; Layout.fillWidth: true; Layout.fillHeight: true
+        tl: page.rise - page.slantAt(x); tr: page.rise - page.slantAt(x + width)
+      }
     }
   }
 }

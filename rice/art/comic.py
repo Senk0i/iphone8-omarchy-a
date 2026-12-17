@@ -89,9 +89,9 @@ def palm(cv, base, top, lean, trunk_w, color, rng, fronds=8, size=1.0, rings=Non
 def top():
     W, H = 329 * S, 240 * S
     cv = Canvas(W, H, background=INK)
-    g = 12                                         # gutter
-    left = [(0, 0), (282, 0), (304, H), (0, H)]
-    right = [(282 + g, 0), (W, 0), (W, H), (304 + g, H)]
+    g = 14                                         # gutter: a slash across the spread
+    left = [(0, 0), (276, 0), (322, H), (0, H)]    # narrower at the top, as in a comic page
+    right = [(276 + g, 0), (W, 0), (W, H), (322 + g, H)]
     pts = lambda p: " ".join(f"{x},{y}" for x, y in p)
     clipL = cv.clip("L", f'<polygon points="{pts(left)}"/>')
     clipR = cv.clip("R", f'<polygon points="{pts(right)}"/>')
@@ -141,7 +141,7 @@ def top():
     cv.group(clipR)
     cv.rect(282, 0, W - 282, H, INK)
     glow = lambda x, y: 0.12 + 0.6 * smooth(40, H, y) * (0.6 + 0.4 * smooth(300, W, x))
-    cv.halftone(glow, CREAM_DIM, cell=5.0, angle=45, max_r=0.55, bounds=(282, 0, W, H))
+    cv.halftone(glow, CREAM_DIM, cell=5.0, angle=45, max_r=0.55, bounds=(276, 0, W, H))
     wall = [(470, 250), (W, 230), (W, H), (470, H)]
     cv.polygon(wall, CREAM)
     cv.halftone(lambda x, y: 0.2 + 0.5 * smooth(250, H, y), CREAM_DIM, cell=4.5, angle=45, max_r=0.5, bounds=(470, 230, W, H))

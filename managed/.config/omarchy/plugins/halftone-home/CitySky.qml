@@ -1,26 +1,51 @@
 import QtQuick
+import Quickshell.Io
 import "Weather.js" as Weather
 
-// The City page's top: a rainy halftone skyline (assets/city-sky.png, drawn by
-// rice/art/city.py, the rain drawn in), a big clock with the date in a
-// bordered box, and the weather as a tag ("74° CLEAR") from the weather cache
-// Data.qml keeps. Over the drawn-in rain, a light falling layer (CityRain.qml:
-// plain shapes, no images; the first, image-based rain faulted the A11 GPU).
+// The City page's top: a halftone skyline that follows the local weather
+// (Weather.condition on the forecast Data.qml keeps): clear by day or night,
+// cloudy, storm or fog art (assets/city-sky-*.png, drawn by rice/art/city.py),
+// with rain, snow, wind and lightning moving over it (CityWeather.qml); a big
+// clock with the date in a bordered box; the weather as a tag ("62° LIGHT RAIN").
+// To preview a condition, write Open-Meteo-style fields to
+// ~/.local/state/halftone/weather-test, e.g. {"weather_code":61,"wind_gusts_10m":35};
+// delete the file to go back to the real weather.
 Item {
   id: root
   required property var p
   property bool live: false
   clip: true
 
+  property var test: null
+  FileView {
+    id: testFile
+    path: root.p.svc.stateDir + "/weather-test"
+    printErrors: false
+    watchChanges: true
+    onFileChanged: reload()
+    onLoaded: { try { root.test = JSON.parse(text()) } catch (e) { root.test = null } }
+    onLoadFailed: root.test = null
+  }
+  readonly property var real: p.svc.weather ? p.svc.weather.current : null
+  readonly property var cur: {
+    if (!test) return real
+    var c = {}, k
+    if (real) for (k in real) c[k] = real[k]
+    for (k in test) c[k] = test[k]
+    return c
+  }
+  readonly property var cond: Weather.condition(cur)
+  onCondChanged: if (p.note) p.note("sky " + cond.art + " precip=" + cond.precip + cond.level + " wind=" + cond.wind + (test ? " (test)" : ""))
+
   Image {
     anchors.fill: parent
-    source: "assets/city-sky.png"
+    source: "assets/city-sky-" + root.cond.art + ".png"
     sourceSize: Qt.size(658, 450)
     fillMode: Image.PreserveAspectCrop
     asynchronous: true
   }
 
-  CityRain { anchors.fill: parent; p: root.p; live: root.live; note: root.p.note }
+  CityWeather { anchors.fill: parent; p: root.p; live: root.live; cond: root.cond; note: root.p.note }
 
   // the clock
   Rectangle {
@@ -44,7 +69,6 @@ Item {
   }
 
   // the weather tag
-  readonly property var cur: p.svc.weather ? p.svc.weather.current : null
   Rectangle {
     visible: !!root.cur
     anchors.right: parent.right; anchors.bottom: parent.bottom
@@ -61,7 +85,7 @@ Item {
         color: root.p.red; font.family: root.p.mono; font.pixelSize: 11; font.bold: true
       }
       Text {
-        text: root.cur ? Weather.sky(root.cur.weather_code, root.cur.is_day)[1].toUpperCase() : ""
+        text: root.cond.label
         color: root.p.cream; font.family: root.p.mono; font.pixelSize: 10; font.letterSpacing: 1.5
       }
     }

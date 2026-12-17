@@ -34,9 +34,16 @@ The home screen's Today card has three pages, flipped vertically:
   now-playing for any MPRIS player, a watchlist (SCHD VOO NVDA AAPL TSM from
   Yahoo's chart endpoint, hourly; tap a row to feature it, remembered), and
   a cat under twinkling stars.
-- **City:** a rainy skyline with a clock box and a live weather tag, agent
-  tiles, a halftone eye, a compact system card and Hacker News' top 4 (tap
-  opens Firefox; cached 30 min).
+- **City:** a skyline that follows the local weather: clear by day (sun) or
+  night (moon and stars), cloudy, storm or fog art, with rain or snow by
+  intensity (a light rain sprinkles, a heavy one pours), wind streaks
+  (breezy, windy, gusty), rain leaning with the wind and lightning in a
+  storm; a clock box and a weather tag ("LIGHT RAIN"); agent tiles, a
+  halftone eye, a compact system card and Hacker News' top 4 (tap opens
+  Firefox; cached 30 min). Panels are ruled with slanted gutters, like a
+  comic page. To preview a weather, write e.g.
+  `{"weather_code":65,"wind_gusts_10m":45}` to
+  `~/.local/state/halftone/weather-test`; delete it to go back.
 - **Control center:** the net panel (Wi-Fi signal, tap-to-reveal IP, SSH
   sessions, last login, listening ports) sits in the empty space under the
   tiles.
@@ -63,7 +70,8 @@ of the shell, untouched:
 |---|---|---|---|
 | Main (koi) | 11–13 % at 6 fps, 45 s | 4 % at 2 fps | 0.6 % |
 | Comic (stars) | 2.8–3.4 % at 2 fps, 45 s | about 1 % (a twinkle every 2 s) | 0.1–0.3 % |
-| City (rain) | 7.3 % at 4 fps, 45 s | | 0.2–0.7 % |
+| City (rain, snow or wind) | about 7.3 % at 4 fps, 45 s | | 0.2–0.7 % (frozen mid-fall) |
+| City (clear, calm) | nothing moves | | 0.2–0.7 % |
 
 A tap wakes an animation. To redraw the art: `cd rice/art && python3
 comic.py` (or `city.py`, `koi.py`, `wallpaper.py`, `wallpapers.py`).
