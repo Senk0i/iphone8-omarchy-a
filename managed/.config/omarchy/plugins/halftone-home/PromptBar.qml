@@ -7,7 +7,8 @@ import Quickshell.Io
 // The prompt goes to the agent as one argv entry: no shell ever sees it.
 // The agent is picked from a list above the bar (tap "claude ⌄"): Omarchy's
 // catalog of agent CLIs, the installed ones selectable, remembered in
-// ~/.local/state/halftone/agent. Launched in foot directly, not through
+// ~/.local/state/halftone/agent; "agent accounts…" opens a terminal with
+// omarchy-agent-account-list. Launched in foot directly, not through
 // omarchy-agent, which starts agents with their permission prompts skipped.
 Rectangle {
   id: bar
@@ -108,6 +109,7 @@ Rectangle {
     clip: true
     inputMethodHints: Qt.ImhNoPredictiveText
     onAccepted: bar.submit()
+    onActiveFocusChanged: if (activeFocus) bar.picking = false
     Text {
       visible: !input.text && !input.activeFocus
       text: "open an app or ask " + bar.agent + "\u2026"
@@ -174,12 +176,20 @@ Rectangle {
         Rectangle { anchors.fill: parent; color: manage.pressed ? bar.p.selection : "transparent" }
         Text {
           x: 20; anchors.verticalCenter: parent.verticalCenter
-          text: "manage agents\u2026"
+          text: "agent accounts\u2026"
           color: bar.p.creamDim; font.family: bar.p.mono; font.pixelSize: 10
         }
         TapHandler {
           id: manage
-          onTapped: { bar.picking = false; Quickshell.execDetached(["omarchy-shell", "omarchy.agents", "open"]) }
+          // Omarchy's Agents panel only takes IPC when it sits on the top bar,
+          // which this one doesn't: show the accounts in a terminal instead.
+          onTapped: {
+            bar.picking = false
+            Quickshell.execDetached(["foot", "-e", "bash", "-c",
+              "omarchy-agent-account-list; echo; " +
+              "echo 'sign in to another:  omarchy-agent-account-add claude|codex|grok'; " +
+              "echo 'agents in the list grey out until installed.'; echo; exec bash -i"])
+          }
         }
       }
     }

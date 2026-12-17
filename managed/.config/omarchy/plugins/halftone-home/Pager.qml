@@ -31,7 +31,7 @@ Item {
 
   // Tags every log line, so a log (and rice/perf.sh) can tell which build of
   // the card the running shell actually loaded.
-  readonly property string build: "main-6"
+  readonly property string build: "main-7"
   function note(msg) { console.log("halftone[" + build + "]: " + msg) }
 
   readonly property alias svc: dataService
