@@ -158,6 +158,7 @@ Item {
   readonly property string halftoneDir: root.manifest && root.manifest.__sourceDir
     ? String(root.manifest.__sourceDir).replace(/\/+$/, "").replace(/\/[^\/]*$/, "") + "/halftone-home" : ""
   property var halftone: null
+  property var netOverlay: null
   readonly property int stripCount: root.halftone ? root.halftone.count : 0
   function loadHalftone() {
     if (root.halftone || !root.halftoneDir || !root.active) return
@@ -167,6 +168,11 @@ Item {
       return
     }
     root.halftone = component.createObject(root, { strip: true })
+    // The control center's net panel, which Omarchy's Today page used to host
+    // (NetOverlay.qml, in note mode: no control center object here).
+    var overlay = Qt.createComponent("file://" + root.halftoneDir + "/NetOverlay.qml", Component.PreferSynchronous)
+    if (overlay.status === Component.Ready) root.netOverlay = overlay.createObject(root, { noteMode: true })
+    else console.warn("halftone home: the net panel did not load: " + overlay.errorString())
     console.log("halftone home: pages loaded from " + root.halftoneDir)
   }
   onHalftoneDirChanged: loadHalftone()
