@@ -64,3 +64,7 @@ scp-test.txt
 # Python bytecode from the art scripts
 __pycache__/
 *.pyc
+
+# Local settings: config/weather.json is your own (copy weather.example.json)
+config/*.json
+!config/*.example.json

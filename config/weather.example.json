@@ -1,0 +1,8 @@
+{
+  "place": "springfield",
+  "latitude": 39.80,
+  "longitude": -89.64,
+  "timezone": "auto",
+  "temperature_unit": "fahrenheit",
+  "wind_speed_unit": "mph"
+}

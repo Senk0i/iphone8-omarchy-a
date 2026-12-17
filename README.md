@@ -6,6 +6,37 @@ install Omarchy A (below), clone this repo on the phone, run
 `./bootstrap.sh`, log out and back in. Everything in the screenshots comes
 back.
 
+## What this is
+
+Linux on an iPhone 8: [Omarchy A](https://github.com/OrchardLinux/omarchy-a)
+(Arch Linux ARM with a touch-first desktop, installed with OrchardLinux's
+`orchard` tool), plus a home-screen rice drawn in comic-book halftone. This
+repo is two things at once:
+
+- **a recovery kit** for this phone: the install and cold-boot steps, the
+  known issues and their fixes, and `bootstrap.sh`, which puts every package,
+  dotfile, plugin and theme back after a reinstall;
+- **the halftone rice**: an Omarchy shell plugin (QML) with weather, system,
+  Claude usage, music, a stock watchlist and Hacker News on three animated
+  comic-panel pages, a matching theme, wallpapers, terminal, keyboard and
+  lock screen. Every image is drawn by a script in `rice/art/`.
+
+It is tuned for a 2 GB, A11 phone: animations cap their frame rate, rest
+when idle and stop off screen (numbers below). Only user-level extension
+points are used; nothing under `/usr` is changed.
+
+<p>
+<img src="docs/screenshots/main.png" width="200" alt="Main page">
+<img src="docs/screenshots/city.png" width="200" alt="City page">
+<img src="docs/screenshots/terminal.png" width="200" alt="Terminal">
+<img src="docs/screenshots/lock.png" width="200" alt="Lock screen">
+</p>
+
+**Weather location** is a local setting, not part of the repo: copy
+`config/weather.example.json` to `config/weather.json` (gitignored) or to
+`~/.config/halftone/weather.json` and set your place, latitude and longitude.
+`bootstrap.sh` installs it.
+
 ## The rice
 
 Charcoal paper, cream ink, one muted red, comic-panel halftone.
@@ -26,7 +57,8 @@ The home screen's Today card has three pages, flipped vertically:
 <img src="docs/screenshots/city.png" width="250" alt="City page">
 </p>
 
-- **Main:** date and weather (Open-Meteo, cached 30 min), a fastfetch-style
+- **Main:** date and weather (Open-Meteo, cached 30 min, for the place in
+  `~/.config/halftone/weather.json`), a fastfetch-style
   system card, a pixel koi pond, Claude usage (Omarchy's own collector, run
   when the card shows and every 5 min while it does, with the fetch time),
   launch tiles and a prompt bar.
@@ -236,6 +268,7 @@ From the test report in `test-report/` (filed upstream):
 
 ```
 bootstrap.sh          restore (idempotent)
+config/               local settings: weather.example.json (your weather.json is gitignored)
 capture.sh            live config → repo
 scripts/files.sh      what is backed up, and how
 scripts/secret-scan.sh  pre-commit secret check
@@ -248,3 +281,10 @@ docs/screenshots/     the images above (grim, on the phone)
 packages/             pacman -Qqen / -Qqem
 test-report/          the upstream test report and issues
 ```
+
+## License
+
+MIT (see `LICENSE`), for the scripts, QML and configs in this repo. The
+look and layout are based on a design by
+[@simonschubert](https://x.com/simonschubert) (see "The rice"); Omarchy,
+Omarchy A and Orchard are separate projects under their own licenses.

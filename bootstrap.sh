@@ -137,6 +137,22 @@ if (( plugins_changed && ! DRY )) && command -v omarchy-shell >/dev/null; then
   omarchy-shell shell rescanPlugins >/dev/null 2>&1 && note "shell rescanned plugins" || true
 fi
 
+# Weather location: a local file, never committed. config/weather.json (yours,
+# gitignored) wins; without it a fresh install gets the example to edit.
+say "Weather location"
+wsrc="$REPO/config/weather.json" wdst="$HOME/.config/halftone/weather.json"
+if [[ -f $wsrc ]]; then
+  if ! cmp -s "$wsrc" "$wdst" 2>/dev/null; then
+    [[ -e $wdst ]] && backup "$wdst"
+    run mkdir -p "$(dirname "$wdst")"; run cp "$wsrc" "$wdst"; note "restored ~/.config/halftone/weather.json"
+  else note "weather location unchanged"; fi
+elif [[ -f $wdst ]]; then
+  note "using ~/.config/halftone/weather.json"
+else
+  run mkdir -p "$(dirname "$wdst")"; run cp "$REPO/config/weather.example.json" "$wdst"
+  note "no location set: edit ~/.config/halftone/weather.json (place, latitude, longitude)"
+fi
+
 # --- 5. PATH: ~/.local/bin for the shell AND the desktop ----------------------
 say "PATH"
 # Shell: .bashrc (stowed above) exports it. Desktop: the login session sets

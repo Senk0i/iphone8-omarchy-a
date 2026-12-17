@@ -1,7 +1,7 @@
 import QtQuick
 import "Weather.js" as Weather
 
-// Date + weather for Riverside, CA (Open-Meteo, °F).
+// Date + weather for the place in ~/.config/halftone/weather.json (Open-Meteo).
 Box {
   id: root
 

@@ -18,13 +18,36 @@ Item {
   readonly property string stateDir: home + "/.local/state/halftone"     // choices kept across restarts
 
   // ---------------------------------------------------------------- weather
-  // Riverside, CA in °F from Open-Meteo (free, no key).
-  readonly property string place: "riverside"
-  readonly property string weatherUrl: "https://api.open-meteo.com/v1/forecast"
-    + "?latitude=33.9533&longitude=-117.3962"
+  // Where the weather is for: ~/.config/halftone/weather.json, a local file
+  // kept out of the repo (the repo has weather.example.json). Open-Meteo,
+  // free, no key. Without the file, no weather is fetched.
+  //   { "place": "springfield", "latitude": 39.80, "longitude": -89.64,
+  //     "timezone": "auto", "temperature_unit": "fahrenheit", "wind_speed_unit": "mph" }
+  property var location: null
+  readonly property string place: location && location.place ? String(location.place) : "set location"
+  readonly property string weatherUrl: !location || location.latitude === undefined || location.longitude === undefined ? ""
+    : "https://api.open-meteo.com/v1/forecast"
+    + "?latitude=" + Number(location.latitude) + "&longitude=" + Number(location.longitude)
     + "&current=temperature_2m,apparent_temperature,weather_code,is_day,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m"
     + "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max"
-    + "&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles&forecast_days=3"
+    + "&temperature_unit=" + encodeURIComponent(location.temperature_unit || "fahrenheit")
+    + "&wind_speed_unit=" + encodeURIComponent(location.wind_speed_unit || "mph")
+    + "&timezone=" + encodeURIComponent(location.timezone || "auto") + "&forecast_days=3"
+  FileView {
+    path: data.home + "/.config/halftone/weather.json"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: {
+      try {
+        var next = JSON.parse(text())
+        // Edited while running (a new place): fetch now. At startup the cache stands.
+        var moved = !!data.location && (data.location.latitude !== next.latitude || data.location.longitude !== next.longitude)
+        data.location = next
+        if (moved) { data.weatherAt = 0; data.refresh(true) }
+      } catch (e) { console.warn("halftone: ~/.config/halftone/weather.json: " + e) }
+    }
+  }
   readonly property int weatherEvery: 30 * 60 * 1000
   property var weather: null
   property real weatherAt: 0          // when the cached copy was fetched (ms)
@@ -67,7 +90,7 @@ Item {
   function refresh(force) {
     data.now = new Date()
     if (!data.live && !force) return
-    if ((force || stale(weatherAt, weatherEvery)) && !weatherProc.running) weatherProc.running = true
+    if (data.weatherUrl && (force || stale(weatherAt, weatherEvery)) && !weatherProc.running) weatherProc.running = true
     if ((force || stale(sysAt, sysEvery)) && !sysProc.running) sysProc.running = true
     if ((force || stale(usageAt, usageEvery)) && !usageProc.running) usageProc.running = true
     if ((force || stale(marketAt, marketEvery)) && !marketProc.running) marketProc.running = true
