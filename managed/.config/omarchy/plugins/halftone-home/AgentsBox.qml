@@ -31,7 +31,7 @@ Box {
           width: 40; height: 40
           color: !a ? "transparent" : (tap.pressed ? root.p.selection : (a.accent ? root.p.red : "transparent"))
           border.color: a ? (a.accent ? root.p.red : root.p.cream) : root.p.rule
-          border.width: 1
+          border.width: root.p.ruleWidth; radius: root.p.corner
           Text {
             anchors.centerIn: parent
             text: a ? a.glyph : "+"

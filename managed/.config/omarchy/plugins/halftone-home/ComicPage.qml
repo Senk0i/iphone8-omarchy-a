@@ -20,17 +20,22 @@ Item {
 
   ColumnLayout {
     anchors.fill: parent
-    anchors.rightMargin: 10           // room for the page dots
+    anchors.rightMargin: page.p.strip ? 0 : 10   // room for the page dots (on the right only in the vertical card)
     spacing: 7
 
-    Image {
+    Item {
       Layout.fillWidth: true
       Layout.preferredHeight: 228                 // the art is 240 tall: a little off the sky
-      source: "assets/comic-top.png"
-      sourceSize.width: 658
-      fillMode: Image.PreserveAspectCrop
-      verticalAlignment: Image.AlignBottom
-      asynchronous: true
+      Image {
+        anchors.fill: parent
+        anchors.margins: page.p.ruleWidth
+        source: "assets/comic-top.png"
+        sourceSize.width: 658
+        fillMode: Image.PreserveAspectCrop
+        verticalAlignment: Image.AlignBottom
+        asynchronous: true
+      }
+      Rule { color: page.p.cream; w: page.p.ruleWidth; r: page.p.corner }
     }
     Item {
       Layout.fillWidth: true

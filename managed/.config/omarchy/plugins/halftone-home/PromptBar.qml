@@ -62,9 +62,10 @@ Rectangle {
     else if (text && a[2] === "flag") argv.push("--prompt", text)
     return argv
   }
-  color: input.activeFocus ? p.panel : "transparent"
+  color: input.activeFocus ? p.panel : p.ink
   border.color: input.activeFocus ? p.red : p.cream
-  border.width: 1
+  border.width: p.ruleWidth
+  radius: p.corner
 
   function submit() {
     var text = input.text.trim()
@@ -136,7 +137,7 @@ Rectangle {
     width: 196
     height: list.height + 2
     color: bar.p.ink
-    border.color: bar.p.red; border.width: 1
+    border.color: bar.p.red; border.width: bar.p.ruleWidth; radius: bar.p.corner
     Column {
       id: list
       x: 1; y: 1

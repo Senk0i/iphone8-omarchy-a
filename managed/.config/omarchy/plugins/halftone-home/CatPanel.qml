@@ -22,6 +22,7 @@ Item {
 
   Image {
     anchors.fill: parent
+    anchors.margins: root.p ? root.p.ruleWidth : 1.5
     source: "assets/comic-cat.png"
     sourceSize: Qt.size(224, 380)
     fillMode: Image.PreserveAspectCrop
@@ -82,5 +83,5 @@ Item {
 
   TapHandler { onTapped: root.wake() }
 
-  Rectangle { anchors.fill: parent; color: "transparent"; border.color: root.p ? root.p.cream : "#e6dcc4"; border.width: 1 }
+  Rule { visible: !!root.p; color: root.p ? root.p.cream : "#e6dcc4"; w: root.p ? root.p.ruleWidth : 1.5; r: root.p ? root.p.corner : 4 }
 }

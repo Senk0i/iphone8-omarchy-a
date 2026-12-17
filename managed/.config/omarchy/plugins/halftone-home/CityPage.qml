@@ -17,15 +17,15 @@ Item {
   ColumnLayout {
     id: col
     anchors.fill: parent
-    anchors.rightMargin: 10           // room for the page dots
+    anchors.rightMargin: page.p.strip ? 0 : 10   // room for the page dots (on the right only in the vertical card)
     spacing: 7
 
     Rectangle {
       Layout.fillWidth: true
       Layout.preferredHeight: 225
-      color: "transparent"
-      CitySky { anchors.fill: parent; p: page.p; live: page.live }
-      Rectangle { anchors.fill: parent; color: "transparent"; border.color: page.p.cream; border.width: 1 }
+      color: page.p.ink; radius: page.p.corner
+      CitySky { anchors.fill: parent; anchors.margins: page.p.ruleWidth; p: page.p; live: page.live }
+      Rule { color: page.p.cream; w: page.p.ruleWidth; r: page.p.corner }
     }
 
     RowLayout {
@@ -45,6 +45,7 @@ Item {
         Layout.preferredWidth: 144; Layout.fillHeight: true
         Image {
           anchors.fill: parent
+          anchors.margins: page.p.ruleWidth
           source: "assets/city-eye.png"
           sourceSize: Qt.size(300, 280)
           fillMode: Image.PreserveAspectCrop

@@ -77,7 +77,7 @@ Box {
         }
         Rectangle {
           width: parent.width; height: 6
-          color: "transparent"; border.color: root.p.cream; border.width: 1
+          color: "transparent"; border.color: root.p.cream; border.width: 1; radius: 2
           Rectangle {
             x: 2; y: 2; height: 2
             width: modelData[1] >= 0 ? (parent.width - 4) * modelData[1] : 0

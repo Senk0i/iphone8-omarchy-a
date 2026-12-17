@@ -9,7 +9,7 @@ Item {
 
   ColumnLayout {
     anchors.fill: parent
-    anchors.rightMargin: 10           // room for the page dots
+    anchors.rightMargin: page.p.strip ? 0 : 10   // room for the page dots (on the right only in the vertical card)
     spacing: 7
 
     RowLayout {

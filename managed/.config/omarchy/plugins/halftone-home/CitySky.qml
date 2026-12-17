@@ -52,7 +52,7 @@ Item {
     x: 10; y: 12
     width: clockCol.width + 20; height: clockCol.height + 12
     color: root.p.ink
-    border.color: root.p.cream; border.width: 2
+    border.color: root.p.cream; border.width: 2; radius: root.p.corner
     Column {
       id: clockCol
       anchors.centerIn: parent
@@ -75,7 +75,7 @@ Item {
     anchors.margins: 10
     width: tag.width + 16; height: 22
     color: root.p.ink
-    border.color: root.p.cream; border.width: 1
+    border.color: root.p.cream; border.width: root.p.ruleWidth; radius: 3
     Row {
       id: tag
       anchors.centerIn: parent

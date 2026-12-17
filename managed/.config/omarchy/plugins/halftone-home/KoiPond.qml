@@ -74,7 +74,7 @@ Box {
       radius: height / 2
       color: "transparent"
       border.color: pond.p.cream
-      border.width: 1
+      border.width: pond.p.ruleWidth
       opacity: Math.max(0, 0.7 - modelData.age * 0.09)
     }
   }

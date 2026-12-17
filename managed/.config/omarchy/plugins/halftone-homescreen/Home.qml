@@ -411,23 +411,14 @@ Item {
           width: pages.width
           height: pages.height
 
-          // A halftone page, framed as Omarchy's Today framed its cards.
-          Rectangle {
+          // A halftone page: the boxes straight on the wallpaper, no card or frame.
+          Item {
             visible: page.strip
             anchors.fill: parent
             anchors.margins: 10
             // Clear of the bottom edge, where labwc's swipe starts.
             anchors.bottomMargin: 18
-            radius: Style.cornerRadius
-            color: Commons.Color.popups.background
-            border.color: Commons.Color.popups.border
-            border.width: 2
             clip: true
-            Rectangle {
-              anchors.fill: parent
-              anchors.margins: 8
-              color: root.halftone ? root.halftone.ink : "black"
-            }
             // Built while on screen or one page away, as the vertical pager did.
             Loader {
               anchors.fill: parent

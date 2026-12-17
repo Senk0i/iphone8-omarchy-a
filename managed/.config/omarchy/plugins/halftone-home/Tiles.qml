@@ -31,8 +31,8 @@ Row {
       Rectangle {
         id: tile
         width: 46; height: 46
-        color: tap.pressed ? tiles.p.selection : "transparent"
-        border.color: tiles.p.cream; border.width: 1
+        color: tap.pressed ? tiles.p.selection : tiles.p.ink
+        border.color: tiles.p.cream; border.width: tiles.p.ruleWidth; radius: tiles.p.corner
         Text {
           visible: !!modelData.glyph
           anchors.centerIn: parent
@@ -84,10 +84,18 @@ Row {
         }
         TapHandler { id: tap; onTapped: tiles.launch(modelData) }
       }
-      Text {
+      // on a small ink pill, so the label reads over the wallpaper
+      Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
-        text: modelData.label
-        color: tiles.p.creamDim; font.family: tiles.p.mono; font.pixelSize: 8
+        width: label.implicitWidth + 8; height: label.implicitHeight + 2
+        radius: height / 2
+        color: tiles.p.ink
+        Text {
+          id: label
+          anchors.centerIn: parent
+          text: modelData.label
+          color: tiles.p.cream; font.family: tiles.p.mono; font.pixelSize: 8
+        }
       }
     }
   }

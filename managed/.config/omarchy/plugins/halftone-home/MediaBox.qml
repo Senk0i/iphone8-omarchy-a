@@ -35,6 +35,7 @@ Box {
       Image {
         id: art
         anchors.fill: parent
+        anchors.margins: root.p.ruleWidth
         source: root.player && root.player.trackArtUrl ? root.player.trackArtUrl : ""
         sourceSize: Qt.size(192, 192)
         fillMode: Image.PreserveAspectCrop
@@ -43,11 +44,12 @@ Box {
       }
       Image {
         anchors.fill: parent
+        anchors.margins: root.p.ruleWidth
         visible: !art.visible
         source: "assets/net-disc.png"
         sourceSize: Qt.size(192, 192)
       }
-      Rectangle { anchors.fill: parent; color: "transparent"; border.color: root.p.cream; border.width: 1 }
+      Rule { color: root.p.cream; w: root.p.ruleWidth; r: root.p.corner }
     }
 
     Column {
@@ -106,7 +108,7 @@ Box {
         required property var modelData
         width: (parent.width - 12) / 3; height: 24
         color: btn.pressed ? root.p.selection : "transparent"
-        border.color: modelData.ok ? root.p.cream : root.p.rule; border.width: 1
+        border.color: modelData.ok ? root.p.cream : root.p.rule; border.width: root.p.ruleWidth; radius: 3
         Text {
           anchors.centerIn: parent
           text: modelData.glyph

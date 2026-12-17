@@ -50,7 +50,7 @@ Box {
       anchors.verticalCenter: parent.verticalCenter
       source: "assets/net-disc.png"
       sourceSize: Qt.size(192, 192)
-      Rectangle { anchors.fill: parent; color: "transparent"; border.color: root.p.cream; border.width: 1 }
+      Rule { anchors.margins: -root.p.ruleWidth; color: root.p.cream; w: root.p.ruleWidth; r: root.p.corner }
     }
 
     Column {

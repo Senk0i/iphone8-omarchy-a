@@ -28,10 +28,13 @@ Item {
   readonly property color green: "#8ea36b"         // the lily pad's green, for gains
   readonly property color selection: "#3a2723"
   readonly property string mono: "JetBrainsMono Nerd Font"
+  // box rules: a little heavier than a hairline, with soft corners
+  readonly property real ruleWidth: 1.5
+  readonly property real corner: 4
 
   // Tags every log line, so a log (and rice/perf.sh) can tell which build of
   // the card the running shell actually loaded.
-  readonly property string build: "city-8"
+  readonly property string build: "city-9"
   function note(msg) { console.log("halftone[" + build + "]: " + msg) }
 
   // Strip mode: the halftone home screen (plugins/halftone-homescreen) shows
