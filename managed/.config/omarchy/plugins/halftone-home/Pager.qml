@@ -40,7 +40,7 @@ Item {
 
   // Tags every log line, so a log (and rice/perf.sh) can tell which build of
   // the card the running shell actually loaded.
-  readonly property string build: "sec-3"
+  readonly property string build: "sec-4"
   function note(msg) { console.log("halftone[" + build + "]: " + msg) }
 
   // Strip mode: the halftone home screen (plugins/halftone-homescreen) shows

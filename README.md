@@ -76,8 +76,16 @@ itself, swiped sideways (see below). The pages:
   /24, or runs `nmap -sn` when installed; private MACs tagged `rand`), the
   newest captures in `~/caps` (tap one to run aircrack-ng with a list from
   `~/caps/wordlists`) and tiles for aircrack, nmap, tcpdump and `~/caps`
-  that open foot with a cheat sheet (`sec-tool.sh`). Tools:
-  `sudo pacman -S aircrack-ng nmap tcpdump`.
+  that open foot with a cheat sheet (`sec-tool.sh`). Addresses, MACs and
+  BSSIDs stay dotted until tapped (10 s). Tools:
+  `sudo pacman -S --needed aircrack-ng nmap tcpdump`.
+
+  > **Authorized testing only:** only test networks you own or have
+  > written permission to test.
+
+  <p align="center"><img src="docs/screenshots/sec.png" width="190" alt="Sec page"></p>
+  <p align="center"><sub>Sec page; networks and addresses pixelated with
+  <code>scripts/redact.py</code>.</sub></p>
 - **Control center:** the net panel (Wi-Fi signal, tap-to-reveal IP, SSH
   sessions, last login, listening ports) sits in the empty space under the
   tiles. With the horizontal home screen it shows once the center is open
@@ -315,6 +323,7 @@ config/               local settings: weather.example.json (your weather.json is
 capture.sh            live config → repo
 scripts/files.sh      what is backed up, and how
 scripts/secret-scan.sh  pre-commit secret check
+scripts/redact.py       pixelates regions of a screenshot before it goes in the repo
 scripts/homescreen.sh   horizontal home screen on/off/status (the rollback)
 scripts/topbar.sh       top bar hide/show/status (shell.json's bar part)
 dotfiles/             stow packages, mirrored by path under $HOME

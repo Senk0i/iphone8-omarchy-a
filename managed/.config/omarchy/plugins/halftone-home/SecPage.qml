@@ -348,10 +348,18 @@ Item {
             }
             TapHandler { id: tileTap; onTapped: page.tool([modelData.arg]) }
           }
-          Text {
+          // on a small ink pill, so the label reads over the wallpaper (as Tiles.qml)
+          Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: modelData.label
-            color: ok ? page.p.creamDim : page.p.rule; font.family: page.p.mono; font.pixelSize: 8
+            width: tileLabel.implicitWidth + 8; height: tileLabel.implicitHeight + 2
+            radius: height / 2
+            color: page.p.ink
+            Text {
+              id: tileLabel
+              anchors.centerIn: parent
+              text: modelData.label
+              color: ok ? page.p.cream : page.p.creamDim; font.family: page.p.mono; font.pixelSize: 8
+            }
           }
         }
       }
