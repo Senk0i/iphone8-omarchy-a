@@ -58,7 +58,10 @@ Item {
     for (var i = 0; i < r.length; i++) if (r[i].monitor) return r[i]
     return null
   }
+  // IPs, MACs and BSSIDs stay dotted until a tap on any of them (10 s)
   function masked(ip) { return ip ? ip.replace(/[0-9]/g, "\u2022") : "--" }
+  function maskedMac(mac) { return mac ? mac.replace(/[0-9a-fA-F]/g, "\u2022") : "--" }
+  function toggleReveal() { reveal = !reveal; if (reveal) hide.restart() }
   // a locally administered MAC: almost always a phone's private address
   function randomMac(mac) { return mac && (parseInt(mac.substr(0, 2), 16) & 2) !== 0 }
   function size(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + "M" : Math.max(1, Math.round(n / 1024)) + "K" }
@@ -178,7 +181,7 @@ Item {
         model: page.sec ? page.sec.wifi : []
         delegate: Item {
           required property var modelData
-          width: ListView.view.width; height: 19
+          width: ListView.view.width; height: 27
           readonly property var w: modelData
           readonly property bool weak: /^$|WEP|--/.test(w.security)
           Row {
@@ -198,11 +201,19 @@ Item {
                 }
               }
             }
-            Small {
+            Column {
               width: parent.parent.width - 17 - 6 * 3 - 30 - 56 - 4
-              text: (w.inUse ? "\u25b8 " : "") + (w.ssid || "\u2039hidden\u203a")
-              color: w.ssid ? page.p.cream : page.p.creamDim
-              font.bold: w.inUse
+              Small {
+                width: parent.width
+                text: (w.inUse ? "\u25b8 " : "") + (w.ssid || "\u2039hidden\u203a")
+                color: w.ssid ? page.p.cream : page.p.creamDim
+                font.bold: w.inUse
+              }
+              Small {
+                width: parent.width
+                text: page.reveal ? w.bssid.toLowerCase() : page.maskedMac(w.bssid) + " tap"
+                color: page.p.creamDim; font.pixelSize: 7
+              }
             }
             Small { width: 30; text: "ch" + w.chan; color: page.p.creamDim; font.pixelSize: 8 }
             Small {
@@ -212,6 +223,7 @@ Item {
             }
           }
           Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: page.p.rule }
+          TapHandler { onTapped: page.toggleReveal() }
         }
       }
     }
@@ -241,7 +253,7 @@ Item {
         Small {
           text: "me " + (page.sec ? (page.reveal ? page.sec.lan.ip : page.masked(page.sec.lan.ip) + " tap") : "--")
           color: page.reveal ? page.p.cream : page.p.creamDim
-          TapHandler { onTapped: { page.reveal = !page.reveal; if (page.reveal) hide.restart() } }
+          TapHandler { onTapped: page.toggleReveal() }
         }
         Small {
           text: "gw " + (page.sec ? (page.reveal ? page.sec.lan.gw : page.masked(page.sec.lan.gw)) : "--")
@@ -257,13 +269,14 @@ Item {
         delegate: Row {
           required property var modelData
           height: 14
+          TapHandler { onTapped: page.toggleReveal() }
           spacing: 8
           Small {
             width: 92
             text: page.reveal ? modelData.ip : page.masked(modelData.ip)
             color: modelData.ip === (page.sec ? page.sec.lan.gw : "") ? page.p.red : page.p.cream
           }
-          Small { width: 118; text: modelData.mac; color: page.p.creamDim; font.pixelSize: 8 }
+          Small { width: 118; text: page.reveal ? modelData.mac : page.maskedMac(modelData.mac); color: page.p.creamDim; font.pixelSize: 8 }
           Small {
             text: page.randomMac(modelData.mac) ? "rand" : modelData.state.toLowerCase()
             color: page.p.redDim; font.pixelSize: 8
