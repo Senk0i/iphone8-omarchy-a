@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """City page art: a rainy halftone skyline with lit windows, and a halftone
-close-up of an eye. Original drawings, generated here; the rain itself is
-drawn (and moved) by the plugin, over city-sky.png.
+close-up of an eye, with the rain drawn into the skyline. Original drawings,
+generated here.
 
     python3 city.py      -> assets/city-sky.png, assets/city-eye.png
 """
@@ -81,10 +81,13 @@ def sky():
                 cv.rect(rx + 4 + i * 9, base - rh + 6 + j * 12, 5, 6, CREAM_DIM if rng.random() < 0.6 else CREAM)
     cv.rect(rx, base - rh, 3, rh, CREAM_DIM)
 
-    # a thin streaked haze of static rain, under the moving rain the plugin draws
-    for _ in range(160):
-        x0 = rng.uniform(0, W); y0 = rng.uniform(0, H)
-        cv.path(f"M{x0:.0f},{y0:.0f} l-4,14", stroke="#5a554d", sw=1)
+    # rain, drawn in: long slanted streaks over everything, a few brighter
+    # (static: moving rain on this GPU faulted it)
+    for _ in range(260):
+        x0 = rng.uniform(0, W + 40); y0 = rng.uniform(-20, H)
+        ln = rng.uniform(14, 34)
+        col = CREAM if rng.random() < 0.3 else CREAM_DIM
+        cv.path(f"M{x0:.1f},{y0:.1f} l{-ln * 0.28:.1f},{ln:.1f}", stroke=col, sw=1.5, extra='opacity="0.6"')
 
     cv.save(OUT / "city-sky.png")
 
@@ -147,23 +150,6 @@ def eye():
     cv.save(OUT / "city-eye.png")
 
 
-def rain():
-    """One tile of falling rain, transparent, seamless top to bottom: the plugin
-    stacks two and steps them down (a moved image, no redrawn geometry)."""
-    W, H = 329 * S, 225 * S
-    rng = random.Random(3)
-    cv = Canvas(W, H, background=None)
-    for _ in range(140):
-        x0 = rng.uniform(0, W + 40); y0 = rng.uniform(0, H)
-        ln = rng.uniform(14, 30)
-        col = CREAM if rng.random() < 0.35 else CREAM_DIM
-        for dy in (0, -H, H):                      # wrap, so the tile repeats cleanly
-            cv.path(f"M{x0:.1f},{y0 + dy:.1f} l{-ln * 0.28:.1f},{ln:.1f}", stroke=col, sw=1.6,
-                    extra='opacity="0.7"')
-    cv.save(OUT / "city-rain.png")
-
-
 if __name__ == "__main__":
     sky()
     eye()
-    rain()

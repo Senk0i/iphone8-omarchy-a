@@ -30,6 +30,7 @@ MANAGED=(
   ".config/folio/folio.conf"           # Qt settings (atomic save)
   ".config/omactivity/omactivity.conf" # Qt settings (atomic save)
   ".config/mimeapps.list"              # xdg-mime / omarchy-default-*
+  ".local/share/applications/YouTube.desktop"  # omarchy-webapp-install writes it
 )
 
 # MANAGED_DIRS: whole folders copied in and out, never linked. Omarchy
