@@ -40,6 +40,7 @@ MANAGED=(
 # ~/.local/state/omarchy/current, where stow's relative links would break.
 MANAGED_DIRS=(
   ".config/omarchy/plugins/halftone-home"   # the Today card (QML)
+  ".config/omarchy/plugins/halftone-homescreen"  # horizontal home screen (off unless scripts/homescreen.sh on)
   ".config/omarchy/themes/halftone"         # palette + wallpaper
   ".config/omarchy/icons/papercraft"        # icons drawn for apps the set lacks
 )

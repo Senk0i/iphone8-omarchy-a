@@ -1,0 +1,21 @@
+Halftone home screen: a modified copy of Omarchy A's home screen plugin.
+
+Source:   Omarchy A 0.6.2 (https://github.com/OrchardLinux/omarchy-a),
+          desktop/shell/shell/plugins/home
+          (installed at /usr/share/omarchy/shell/plugins/home)
+License:  MIT, Copyright (c) David Heinemeier Hansson. See LICENSE in this
+          folder. Omarchy A's NOTICE: "Omarchy shell: David Heinemeier
+          Hansson, MIT (desktop/shell/LICENSE)." (The rest of Omarchy A is
+          GPL-2.0-or-later; this folder holds only shell code.)
+
+Changes by Senk0i (2026):
+  - manifest.json: new id halftone.homescreen, marked as a clone of
+    omarchy.home (omarchy.clonedFrom).
+  - Home.qml: the halftone pages (Main, Comic, City, from the halftone-home
+    plugin) as the first home-screen pages, then every app on one scrolling
+    page with the dock; runs under Omarchy's plugin API for third-party
+    plugins (own app list, dock config and lock check). Pull-down search
+    and the long-press app menu are left out for now.
+  - Search.qml, AppMenu.qml and RecentApps.qml are left out
+    (they need parts of the shell a third-party plugin cannot reach).
+  - HomeModel.js, GridModel.js, PowerMenu.qml and MenuRow.qml are Omarchy A's, unchanged.

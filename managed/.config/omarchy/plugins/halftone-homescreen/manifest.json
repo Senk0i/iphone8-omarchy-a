@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "halftone.homescreen",
+  "name": "Halftone home screen",
+  "version": "0.1.0",
+  "author": "Senk0i",
+  "description": "Omarchy's home screen, cloned: the halftone pages (main, comic, city) side by side, then a page of every app. Off unless scripts/homescreen.sh on",
+  "kinds": [
+    "service"
+  ],
+  "entryPoints": {
+    "service": "Home.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.home"
+  }
+}

@@ -18,7 +18,8 @@ repo is two things at once:
   dotfile, plugin and theme back after a reinstall;
 - **the halftone rice**: an Omarchy shell plugin (QML) with weather, system,
   Claude usage, music, a stock watchlist and Hacker News on three animated
-  comic-panel pages, a matching theme, wallpapers, terminal, keyboard and
+  comic-panel pages (paged vertically on Today, or, switched on, as the
+  home screen's own pages, swiped sideways), a matching theme, wallpapers, terminal, keyboard and
   lock screen. Every image is drawn by a script in `rice/art/`.
 
 It is tuned for a 2 GB, A11 phone: animations cap their frame rate, rest
@@ -49,7 +50,9 @@ comic and city pages. This is a rebuild of that design for an iPhone 8,
 not my own. The images here are redrawn by scripts in `rice/art/` rather
 than copied from the videos.
 
-The home screen's Today card has three pages, flipped vertically:
+By default the pages sit on the home screen's Today card, flipped vertically.
+Switched on, the **horizontal home screen** makes them the home screen
+itself, swiped sideways (see below). The three pages:
 
 <p>
 <img src="docs/screenshots/main.png" width="250" alt="Main page">
@@ -78,7 +81,44 @@ The home screen's Today card has three pages, flipped vertically:
   `~/.local/state/halftone/weather-test`; delete it to go back.
 - **Control center:** the net panel (Wi-Fi signal, tap-to-reveal IP, SSH
   sessions, last login, listening ports) sits in the empty space under the
-  tiles.
+  tiles. (Vertical home screen only, for now: see below.)
+
+### Horizontal home screen
+
+Swipe left from **Main** to **Comic**, **City**, then a page of **every
+app** with the dock under it. Main is the home page: Home comes back to it.
+The halftone pages pause behind the lock screen (the plugin asks
+`omarchy-shell lock status`; if that ever fails, it pauses after 30 s
+without a touch), with an app in front and with the screen off.
+
+It is `managed/.config/omarchy/plugins/halftone-homescreen`, a modified
+copy of Omarchy A's home screen that replaces Omarchy's own while it is on.
+Only `~/.config/omarchy-ipad/shell.json` changes; nothing under `/usr`.
+
+```bash
+~/iphone8-omarchy-a/scripts/homescreen.sh on      # switch to it (restarts the shell; unlock once)
+~/iphone8-omarchy-a/scripts/homescreen.sh off     # back to Omarchy's home and the vertical card
+~/iphone8-omarchy-a/scripts/homescreen.sh status
+```
+
+**Rollback**, from SSH too, even with the shell dead or the screen blank:
+`~/iphone8-omarchy-a/scripts/homescreen.sh off`. It backs up shell.json to
+`~/.local/state/iphone8-bootstrap/homescreen/` first and restarts only the
+shell, never labwc. Run only that; restarting labwc repeatedly ends the
+login loop after three quick crashes.
+
+After changing the plugins' files under a running shell, restart the shell
+(or log out and in) before `on`: the shell keeps QML files it has already
+loaded, and the clone would get the old pager (empty pages).
+
+Over SSH, `omarchy-shell omarchy.home launch <desktop-id>` starts an app as a
+tap does, and `omarchy-shell omarchy.home dockMove <desktop-id> <place>`
+moves a dock icon as a drag does.
+
+Not there yet (Omarchy gives third-party plugins a narrower API than its
+own home screen): pull-down search, the long-press app menu, double-tap for
+the wallpaper picker, Omarchy's hidden-app list, and the control center's
+net panel (it comes back with `off`).
 
 <p>
 <img src="docs/screenshots/terminal.png" width="250" alt="foot with fastfetch and starship">
@@ -263,6 +303,7 @@ From the test report in `test-report/` (filed upstream):
 | Rotation lags 1–2 s, once about 3 s. | Lock rotation (`omarchy-rotation-lock on`) if it gets in the way. |
 | **GPU faults black out the session**: VS Code (Electron) and, in testing, large mipmapped images moved every frame in QML caused kernel `GPU MMU fault` + resets; the screen stayed black or stuck. | VS Code runs without the GPU (`~/.vscode/argv.json`, `~/.config/code-flags.conf`); the rice moves only plain shapes and small sprites. Recovery steps above. |
 | **No native Spotify or YouTube app for ARM Linux**: Spotify's client is x86-only, and `spotify-player`'s built-in app ID is refused by Spotify ("redirect_uri: Not matching configuration"). | YouTube as an Omarchy web app (in the app library). Spotify would need your own Spotify developer app ID. |
+| (This repo, not upstream.) **Net panel missing from the control center with the horizontal home screen on**: the panel was hosted through Omarchy's Today page, which the horizontal home screen replaces, and a third-party plugin can't reach the control center. | `scripts/homescreen.sh off` brings it back. Planned: move it onto a halftone page. |
 
 ## Repo layout
 
@@ -272,9 +313,11 @@ config/               local settings: weather.example.json (your weather.json is
 capture.sh            live config → repo
 scripts/files.sh      what is backed up, and how
 scripts/secret-scan.sh  pre-commit secret check
+scripts/homescreen.sh   horizontal home screen on/off/status (the rollback)
 dotfiles/             stow packages, mirrored by path under $HOME
 managed/              copied configs + theme.name; the plugin, theme, icons
   .config/omarchy/plugins/halftone-home/   the Today card (QML + data scripts)
+  .config/omarchy/plugins/halftone-homescreen/  horizontal home screen (Omarchy A's, modified; MIT, see its NOTICE)
 rice/art/             scripts that draw every image (python3, no deps)
 rice/perf.sh          CPU/battery sampler for the card
 docs/screenshots/     the images above (grim, on the phone)
@@ -284,7 +327,15 @@ test-report/          the upstream test report and issues
 
 ## License
 
-MIT (see `LICENSE`), for the scripts, QML and configs in this repo. The
+MIT (see `LICENSE`), for the scripts, QML and configs in this repo.
+
+`managed/.config/omarchy/plugins/halftone-homescreen/` is a modified copy of
+Omarchy A's home screen (`desktop/shell/shell/plugins/home` in
+[OrchardLinux/omarchy-a](https://github.com/OrchardLinux/omarchy-a)), MIT,
+Copyright (c) David Heinemeier Hansson: its own `LICENSE` and `NOTICE` (what
+changed) are in that folder.
+
+The
 look and layout are based on a design by
 [@simonschubert](https://x.com/simonschubert) (see "The rice"); Omarchy,
 Omarchy A and Orchard are separate projects under their own licenses.

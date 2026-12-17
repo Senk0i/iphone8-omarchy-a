@@ -34,6 +34,18 @@ Item {
   readonly property string build: "city-8"
   function note(msg) { console.log("halftone[" + build + "]: " + msg) }
 
+  // Strip mode: the halftone home screen (plugins/halftone-homescreen) shows
+  // the pages side by side, as pages of its own horizontal list, instead of
+  // this card paging them vertically on Today. The pager then draws nothing:
+  // it holds the palette, the data service and the page components, and the
+  // home screen tells it whether one of its pages is on screen.
+  property bool strip: false
+  property bool stripShown: false
+  property int stripPage: 0
+  property bool stripLocked: false  // the home screen's lock (or idle) signal
+  signal gotoRequested(int page)
+  readonly property var pageComponents: [mainPage, comicPage, cityPage]
+
   readonly property alias svc: dataService
   Data { id: dataService; live: pager.live }
 
@@ -64,7 +76,8 @@ Item {
     interval: 1000; running: true; repeat: true; triggeredOnStart: true
     onTriggered: {
       var w = pager.Window.window
-      if (!w || !w.visible || pager.width <= 0) pager.onToday = false
+      if (pager.strip) pager.onToday = pager.stripShown
+      else if (!w || !w.visible || pager.width <= 0) pager.onToday = false
       else {
         var p = pager.mapToItem(null, 0, 0)
         pager.onToday = p.x > -pager.width / 2 && p.x < w.width - pager.width / 2
@@ -76,10 +89,11 @@ Item {
       }
       gotoFile.reload()
       var sh = pager.host ? pager.host.shell : null
-      pager.locked = !!(sh && typeof sh.homeLocked === "function" && sh.homeLocked())
+      pager.locked = pager.strip ? pager.stripLocked
+                   : !!(sh && typeof sh.homeLocked === "function" && sh.homeLocked())
     }
   }
-  onLiveChanged: note("live=" + live + " page=" + current + " size=" + width + "x" + height
+  onLiveChanged: note("live=" + live + " page=" + (strip ? "strip:" + stripPage : current) + " size=" + width + "x" + height
                       + " (today=" + onToday + " app=" + appInFront + " screen=" + screenOn + " locked=" + locked + ")")
   Component.onCompleted: note("loaded")
 
@@ -91,8 +105,15 @@ Item {
     id: gotoFile
     path: pager.svc.stateDir + "/goto"
     printErrors: false
+    property string last: ""
     onLoaded: {
       var n = parseInt(text())
+      if (pager.strip) {
+        // Once per change of the file, so a swipe away is not undone.
+        if (text() !== last && n >= 0 && n <= pager.count) { pager.gotoRequested(n); pager.note("goto strip page=" + n) }
+        last = text()
+        return
+      }
       if (n >= 0 && n < pager.count && n !== pager.current) { pager.current = n; pager.note("goto page=" + n) }
     }
   }
@@ -124,6 +145,7 @@ Item {
   DragHandler {
     id: drag
     target: null
+    enabled: !pager.strip
     xAxis.enabled: false             // horizontal swipes stay the home screen's
     grabPermissions: PointerHandler.CanTakeOverFromItems | PointerHandler.CanTakeOverFromHandlersOfDifferentType
     onActiveChanged: {
@@ -147,7 +169,7 @@ Item {
   // Pages: loaded when current or one away, so a turn never waits on a build.
   Repeater {
     id: pages
-    model: [mainPage, comicPage, cityPage]
+    model: pager.strip ? [] : [mainPage, comicPage, cityPage]
     delegate: Item {
       id: slot
       required property var modelData
@@ -200,6 +222,7 @@ Item {
 
   // Page dots, right edge.
   Column {
+    visible: !pager.strip
     anchors.right: parent.right
     anchors.verticalCenter: parent.verticalCenter
     spacing: 6
