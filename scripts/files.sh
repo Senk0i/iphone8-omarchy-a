@@ -20,6 +20,7 @@ STOWED=(
   "omarchy .config/omarchy/branding/about-compact.txt"
   "omarchy .config/omarchy/hooks/theme-set.d/omafox"
   "path .config/environment.d/10-local-bin.conf"
+  "path .local/bin/omarchy-bar-text-color"  # a clear top bar needs it (Omarchy A lacks it)
   "applications .local/share/applications/foot.desktop"
 )
 

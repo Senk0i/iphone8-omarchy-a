@@ -44,21 +44,28 @@ Item {
       required property int index
       // The outline never changes (a changed path is re-triangulated on the
       // CPU): a twinkle only changes scale and opacity, which are free.
-      readonly property real s: modelData[2]
+      readonly property real s: modelData[2] * 1.35     // longer rays, thin as hairlines
       scale: 0.75 + 0.35 * root.level[index]
       readonly property real c: s + 1                 // the centre, in the shape's own box
       x: modelData[0] - c; y: modelData[1] - c
       width: 2 * c; height: 2 * c
       opacity: 0.35 + 0.65 * root.level[index]
-      preferredRendererType: Shape.GeometryRenderer
+      preferredRendererType: Shape.CurveRenderer       // antialiased hairlines
+      // a skinny four-point glint: two hairline rays crossing, a little
+      // wider where they meet
       ShapePath {
+        readonly property real w: 0.55
         strokeColor: "transparent"
         fillColor: root.p ? root.p.cream : "#e6dcc4"
         startX: star.c; startY: star.c - star.s
-        PathQuad { x: star.c + star.s; y: star.c; controlX: star.c + star.s * 0.05; controlY: star.c - star.s * 0.05 }
-        PathQuad { x: star.c; y: star.c + star.s; controlX: star.c + star.s * 0.05; controlY: star.c + star.s * 0.05 }
-        PathQuad { x: star.c - star.s; y: star.c; controlX: star.c - star.s * 0.05; controlY: star.c + star.s * 0.05 }
-        PathQuad { x: star.c; y: star.c - star.s; controlX: star.c - star.s * 0.05; controlY: star.c - star.s * 0.05 }
+        PathLine { x: star.c + 0.55; y: star.c - 0.55 }
+        PathLine { x: star.c + star.s; y: star.c }
+        PathLine { x: star.c + 0.55; y: star.c + 0.55 }
+        PathLine { x: star.c; y: star.c + star.s }
+        PathLine { x: star.c - 0.55; y: star.c + 0.55 }
+        PathLine { x: star.c - star.s; y: star.c }
+        PathLine { x: star.c - 0.55; y: star.c - 0.55 }
+        PathLine { x: star.c; y: star.c - star.s }
       }
     }
   }

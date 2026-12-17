@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Omarchy's shell asks this for the text colour of a clear ("background":
+# "none") top bar, and only drops the bar's background once it answers.
+# Omarchy A doesn't ship it, so a clear bar stayed opaque. Args: position,
+# bar size, theme foreground, theme contrast colour. The halftone wallpapers
+# are dark along the top, so the theme's own foreground always reads.
+fg=${3:-}
+[[ $fg =~ ^#[0-9A-Fa-f]{6}$ ]] && echo "$fg" || echo "#e6dcc4"

@@ -5,9 +5,9 @@ Linux on an iPhone 8: [Omarchy A](https://github.com/OrchardLinux/omarchy-a)
 plus the runbook and `bootstrap.sh` to put it all back after a reinstall.
 
 <p align="center">
-<img src="docs/screenshots/main.png" width="190" alt="Main page">
-<img src="docs/screenshots/comic.png" width="190" alt="Comic page">
 <img src="docs/screenshots/city.png" width="190" alt="City page">
+<img src="docs/screenshots/comic.png" width="190" alt="Comic page">
+<img src="docs/screenshots/main.png" width="190" alt="Main page">
 <img src="docs/screenshots/apps.png" width="190" alt="All apps">
 </p>
 <p align="center">
@@ -16,7 +16,7 @@ plus the runbook and `bootstrap.sh` to put it all back after a reinstall.
 <img src="docs/screenshots/lock.png" width="190" alt="Lock screen">
 </p>
 
-<p align="center"><sub>Swipe left: Main → Comic → City → all apps.</sub></p>
+<p align="center"><sub>Swipe left: City → Comic → Main → all apps.</sub></p>
 
 **Inspiration:** the design is based on the Omarchy home screen by
 [@simonschubert](https://x.com/simonschubert), rebuilt for the iPhone 8.
@@ -49,13 +49,16 @@ itself, swiped sideways (see below). The pages:
 
 - **Main:** date and weather (Open-Meteo, cached 30 min, for the place in
   `~/.config/halftone/weather.json`), a fastfetch-style
-  system card, a pixel koi pond, Claude usage (Omarchy's own collector, run
-  when the card shows and every 5 min while it does, with the fetch time),
-  launch tiles and a prompt bar.
+  system card, a pixel koi pond, what's new in Claude Code (the newest
+  release with real changes, from Claude Code's own cached changelog; no
+  network), Claude usage (Omarchy's own collector, run when the card shows
+  and every 5 min while it does: 5-hour, weekly, a Mythos meter that fills
+  once Anthropic reports a Mythos limit for the account, and pace), launch
+  tiles and a prompt bar.
 - **Comic:** two halftone panels (pool, palms and a neon SENK0I sign),
   now-playing for any MPRIS player, a watchlist (SCHD VOO NVDA AAPL TSM from
   Yahoo's chart endpoint, hourly; tap a row to feature it, remembered), and
-  a cat under twinkling stars.
+  a cat on a window sill watching a far city under hairline twinkling stars.
 - **City:** a skyline that follows the local weather: clear by day (sun) or
   night (moon and stars), cloudy, storm or fog art, with rain or snow by
   intensity (a light rain sprinkles, a heavy one pours), wind streaks
@@ -69,12 +72,22 @@ itself, swiped sideways (see below). The pages:
 - **Control center:** the net panel (Wi-Fi signal, tap-to-reveal IP, SSH
   sessions, last login, listening ports) sits in the empty space under the
   tiles. With the horizontal home screen it shows once the center is open
-  and stays until it closes (it can't see the center's pages or a drag).
+  and stays until it closes (it can't see the center's pages or a drag),
+  and an **Omarchy** tile (the Omarchy menu) sits on the unused Night tile.
+  Both are an overlay: Omarchy's control center has no slot for plugins.
 
 ### Horizontal home screen
 
-Swipe left from **Main** to **Comic**, **City**, then a page of **every
-app** with the dock under it. Main is the home page: Home comes back to it.
+Swipe left from **City** to **Comic**, **Main**, then a page of **every
+app** with the dock under it. City is the home page: Home comes back to it.
+On City the top bar is empty, so the skyline runs edge to edge up to the
+top of the screen; on the other pages the bar comes back on a clear
+background (`halftone-homescreen/bar.sh` edits only the bar part of
+`shell.json`, when a page settles across that line; `homescreen.sh off` puts
+the bar back exactly as it was). A clear bar needs
+`omarchy-bar-text-color`, which Omarchy A doesn't ship: the repo adds a
+small one in `~/.local/bin` (the `path` dotfiles). `scripts/topbar.sh
+hide|show|status` empties or restores the bar by hand.
 The halftone pages pause behind the lock screen (the plugin asks
 `omarchy-shell lock status`; if that ever fails, it pauses after 30 s
 without a touch), with an app in front and with the screen off.
@@ -121,7 +134,7 @@ of the shell, untouched:
 
 | Page | Moving | Then | Resting |
 |---|---|---|---|
-| Main (koi) | 11–13 % at 6 fps, 45 s | 4 % at 2 fps | 0.6 % |
+| Main (koi) | 11–13 % at 6 fps, 45 s (now 8 fps, faster fish: about 15 %, estimated, not yet measured) | 4 % at 2 fps | 0.6 % |
 | Comic (stars) | 2.8–3.4 % at 2 fps, 45 s | about 1 % (a twinkle every 2 s) | 0.1–0.3 % |
 | City (rain, snow or wind) | about 7.3 % at 4 fps, 45 s | | 0.2–0.7 % (frozen mid-fall) |
 | City (clear, calm) | nothing moves | | 0.2–0.7 % |
@@ -294,6 +307,7 @@ capture.sh            live config → repo
 scripts/files.sh      what is backed up, and how
 scripts/secret-scan.sh  pre-commit secret check
 scripts/homescreen.sh   horizontal home screen on/off/status (the rollback)
+scripts/topbar.sh       top bar hide/show/status (shell.json's bar part)
 dotfiles/             stow packages, mirrored by path under $HOME
 managed/              copied configs + theme.name; the plugin, theme, icons
   .config/omarchy/plugins/halftone-home/   the Today card (QML + data scripts)

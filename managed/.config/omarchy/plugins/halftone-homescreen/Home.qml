@@ -231,6 +231,27 @@ Item {
   // closes its own centers before it calls this.
   signal homeRequested()
   signal dockMoveRequested(string id, int index)
+  // The top bar: empty on the City page (the first), so its sky runs up to the
+  // top of the screen; its widgets back, clear, on the others (bar.sh).
+  property string barWanted: ""
+  property string barSet: ""
+  property var pagesView: null
+  readonly property string barScript: root.manifest && root.manifest.__sourceDir
+    ? String(root.manifest.__sourceDir).replace(/\/+$/, "") + "/bar.sh" : ""
+  function syncBar() {
+    if (!pagesView || !barScript) return
+    barWanted = pagesView.currentIndex === 0 ? "city" : "other"
+    if (barWanted === barSet || barProc.running) return
+    barSet = barWanted
+    barProc.command = ["bash", root.barScript, barWanted]
+    barProc.running = true
+  }
+  Process {
+    id: barProc
+    // a page settled while it ran: catch up
+    onExited: if (root.barWanted !== root.barSet) root.syncBar()
+  }
+
   function goHome() {
     if (!root.active) return "inactive"
     Quickshell.execDetached(["labwc", "--home"])
@@ -367,12 +388,15 @@ Item {
         // Every page kept built, so a swipe follows the finger from its first
         // frame (the halftone pages build their content when one page away).
         cacheBuffer: Math.max(0, width * (pageCount - 1))
-        clip: true
+        // Not clipped: the City sky reaches up past the list's top inset to the
+        // screen's top (the window's edges crop anything off screen anyway).
         // An int property, so a recount that comes to the same number is no
         // change: a new model value resets the view to the first page.
         property int pageCount: root.stripCount + 1
         model: pageCount
-        onMovingChanged: root.touched()
+        onMovingChanged: { root.touched(); if (!moving) root.syncBar() }
+        onCurrentIndexChanged: if (!moving) root.syncBar()
+        Component.onCompleted: { root.pagesView = pages; root.syncBar() }
         function goHome() {
           pages.currentIndex = 0
           pages.positionViewAtIndex(0, ListView.Beginning)
@@ -418,7 +442,7 @@ Item {
             anchors.margins: 10
             // Clear of the bottom edge, where labwc's swipe starts.
             anchors.bottomMargin: 18
-            clip: true
+            // not clipped: the City sky reaches past it to the screen's edges
             // Built while on screen or one page away, as the vertical pager did.
             Loader {
               anchors.fill: parent
@@ -429,6 +453,17 @@ Item {
                 return !!root.halftone && root.halftone.live && page.index === pages.currentIndex && !pages.moving
               })
             }
+          }
+
+          // The pages' full-bleed pieces reach the screen's sides (page and
+          // loader margins) and its top (those, the list's top inset).
+          Binding {
+            target: root.halftone; when: !!root.halftone && page.index === 0
+            property: "bleedSide"; value: 10 + 8
+          }
+          Binding {
+            target: root.halftone; when: !!root.halftone && page.index === 0
+            property: "bleedTop"; value: home.topInset + 10 + 8
           }
 
           // Every app, on one page that scrolls.

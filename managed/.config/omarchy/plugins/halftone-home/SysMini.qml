@@ -75,13 +75,24 @@ Box {
           Text { text: modelData[0]; color: root.p.redDim; font.family: root.p.mono; font.pixelSize: 8 }
           Text { anchors.right: parent.right; text: modelData[2]; color: root.p.creamDim; font.family: root.p.mono; font.pixelSize: 8 }
         }
+        // a thin frame of small blocks: lit up to the share, the rest dim
         Rectangle {
-          width: parent.width; height: 6
-          color: "transparent"; border.color: root.p.cream; border.width: 1; radius: 2
-          Rectangle {
-            x: 2; y: 2; height: 2
-            width: modelData[1] >= 0 ? (parent.width - 4) * modelData[1] : 0
-            color: root.p.cream
+          width: parent.width; height: 8
+          color: "transparent"; border.color: root.p.cream; border.width: 1; radius: 1.5
+          Row {
+            id: cells
+            readonly property int n: 24
+            readonly property int lit: modelData[1] >= 0 ? Math.round(modelData[1] * n) : 0
+            x: 2; y: 2; width: parent.width - 4; height: 4
+            spacing: 1
+            Repeater {
+              model: cells.n
+              Rectangle {
+                required property int index
+                width: (cells.width - cells.spacing * (cells.n - 1)) / cells.n; height: cells.height
+                color: index < cells.lit ? root.p.cream : root.p.rule
+              }
+            }
           }
         }
       }

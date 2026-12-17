@@ -14,6 +14,9 @@ Item {
   id: root
   required property var p
   property bool live: false
+  // keep the clock and the tag where they were when the sky bleeds past the page
+  property real padSide: 0
+  property real padTop: 0
   clip: true
 
   property var test: null
@@ -40,7 +43,7 @@ Item {
   Image {
     anchors.fill: parent
     source: "assets/city-sky-" + root.cond.art + ".png"
-    sourceSize: Qt.size(658, 450)
+    sourceSize: Qt.size(750, 540)
     fillMode: Image.PreserveAspectCrop
     asynchronous: true
   }
@@ -49,8 +52,8 @@ Item {
 
   // the clock
   Rectangle {
-    x: 10; y: 12
-    width: clockCol.width + 20; height: clockCol.height + 12
+    x: 10 + root.padSide; y: 12 + root.padTop
+    width: clockCol.width + 16; height: clockCol.height + 10
     color: root.p.ink
     border.color: root.p.cream; border.width: 2; radius: root.p.corner
     Column {
@@ -59,11 +62,11 @@ Item {
       spacing: -2
       Text {
         text: Qt.formatTime(root.p.svc.now, "hh:mm")
-        color: root.p.cream; font.family: root.p.mono; font.pixelSize: 34; font.bold: true
+        color: root.p.cream; font.family: root.p.display; font.pixelSize: 27; font.weight: Font.Black
       }
       Text {
         text: Qt.formatDate(root.p.svc.now, "ddd d MMM").toUpperCase().split("").join(" ").replace(/   /g, "  ")
-        color: root.p.creamDim; font.family: root.p.mono; font.pixelSize: 9
+        color: root.p.creamDim; font.family: root.p.mono; font.pixelSize: 8
       }
     }
   }
@@ -72,7 +75,7 @@ Item {
   Rectangle {
     visible: !!root.cur
     anchors.right: parent.right; anchors.bottom: parent.bottom
-    anchors.margins: 10
+    anchors.margins: 10; anchors.rightMargin: 10 + root.padSide
     width: tag.width + 16; height: 22
     color: root.p.ink
     border.color: root.p.cream; border.width: root.p.ruleWidth; radius: 3

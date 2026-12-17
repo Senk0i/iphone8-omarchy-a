@@ -15,6 +15,10 @@ Box {
   }
   readonly property var five: find("5-hour") || find("session")
   readonly property var week: find("7-day") || find("week")
+  // Mythos: a model-scoped allowance, which Anthropic reports (and the
+  // collector passes on, titled "Mythos Weekly") only for an account that has
+  // one; until then the meter says so.
+  readonly property var mythos: find("mythos")
 
   function untilText(iso) {
     if (!iso) return ""
@@ -111,13 +115,23 @@ Box {
         sub: root.week ? root.untilText(root.week.resetsAt) : ""
       }
     }
-    Meter {
+    Row {
       visible: root.p.svc.usageNote === ""
+      width: parent.width
+      spacing: 14
+    Meter {
+      width: (parent.width - 14) / 2
+      label: "Mythos"; percent: root.mythos ? root.pct(root.mythos) : 0
+      barColor: root.p.red
+      sub: root.mythos ? root.untilText(root.mythos.resetsAt) : "no limit reported"
+    }
+    Meter {
       width: (parent.width - 14) / 2
       label: "pace"; percent: root.pace
       barColor: root.p.creamDim
       marker: root.week ? Number(root.week.percent) : -1
       sub: isNaN(root.pace) ? "" : (root.pace <= 0 ? "under pace" : "over pace") + " \u00b7 computed"
+    }
     }
   }
 }

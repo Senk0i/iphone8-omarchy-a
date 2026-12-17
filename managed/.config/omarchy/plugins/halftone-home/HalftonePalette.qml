@@ -13,6 +13,8 @@ QtObject {
   readonly property color green: "#8ea36b"
   readonly property color selection: "#3a2723"
   readonly property string mono: "JetBrainsMono Nerd Font"
+  // heavy titles (the Hacker News band, the City clock): a black-weight sans
+  readonly property string display: "Adwaita Sans"
   // box rules: a little heavier than a hairline, with soft corners
   readonly property real ruleWidth: 1.5
   readonly property real corner: 4

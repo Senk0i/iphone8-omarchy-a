@@ -69,6 +69,11 @@ jq -e . "$tmp" >/dev/null   # never write a broken shell.json
 chmod --reference="$config" "$tmp"
 mv "$tmp" "$config"
 echo "home screen: $(state) (shell.json backed up to $backup_dir)"
+# Off: the clone no longer drives the top bar (empty on its City page), so
+# put the bar back as it was saved.
+if [[ $action == off && -x $plugin/bar.sh ]]; then
+  HOME=$home "$plugin/bar.sh" restore && echo "top bar: restored"
+fi
 
 # Only the real home's shell is ever restarted: omarchy-restart-shell acts on
 # the session's shell, so a test config (--home elsewhere) must not trigger it.

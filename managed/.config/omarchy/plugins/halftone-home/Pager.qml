@@ -28,9 +28,15 @@ Item {
   readonly property color green: "#8ea36b"         // the lily pad's green, for gains
   readonly property color selection: "#3a2723"
   readonly property string mono: "JetBrainsMono Nerd Font"
+  // heavy titles (the Hacker News band, the City clock): a black-weight sans
+  readonly property string display: "Adwaita Sans"
   // box rules: a little heavier than a hairline, with soft corners
   readonly property real ruleWidth: 1.5
   readonly property real corner: 4
+  // Strip mode: how far a full-bleed piece (the City sky) may reach past the
+  // page to the screen's sides and top; the horizontal home screen sets them.
+  property real bleedSide: 0
+  property real bleedTop: 0
 
   // Tags every log line, so a log (and rice/perf.sh) can tell which build of
   // the card the running shell actually loaded.
@@ -47,7 +53,8 @@ Item {
   property int stripPage: 0
   property bool stripLocked: false  // the home screen's lock (or idle) signal
   signal gotoRequested(int page)
-  readonly property var pageComponents: [mainPage, comicPage, cityPage]
+  // the horizontal home screen's order, as in the reference: City first
+  readonly property var pageComponents: [cityPage, comicPage, mainPage]
 
   readonly property alias svc: dataService
   Data { id: dataService; live: pager.live }

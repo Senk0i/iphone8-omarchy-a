@@ -6,7 +6,7 @@ import QtQuick
 // Cost: every frame redraws the whole home window (Qt Quick has no partial
 // redraw), about 2% CPU per frame per second on this phone. So one Timer
 // drives everything, and only while the card shows this page (`running`):
-//   active  6 fps for 45 s after the page appears or a tap,
+//   active  8 fps for 45 s after the page appears or a tap,
 //   calm    2 fps, koi at half speed, until 3 minutes without a touch,
 //   resting no frames at all: the koi sit still until the next tap.
 // Sprite frames are separate Images shown in turn, never a changed `source`
@@ -28,7 +28,7 @@ Box {
   readonly property real minGap: 22 * px // centre to centre: side by side, never on top
 
   property string mode: "active"        // active | calm | resting
-  readonly property int fps: mode === "active" ? 6 : 2
+  readonly property int fps: mode === "active" ? 8 : 2
   property real t: 0                    // swim clock, seconds
   property real idle: 0                 // seconds since the page appeared or a tap
 
@@ -108,7 +108,7 @@ Box {
     { phase: 0.0,   swayF: 0.37, swayX: 0,  swayY: 5 },
     { phase: 1.963, swayF: 0.29, swayX: 5,  swayY: 0 }
   ]
-  readonly property real speed: 0.16
+  readonly property real speed: 0.24
   property var lure: [null, null]       // per koi: {x, y, left} or null
   property real clockA: 0               // per-koi swim clocks (calm slows them)
   property real clockB: 0

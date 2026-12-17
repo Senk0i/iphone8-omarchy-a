@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Page 1: date + weather | system · koi pond · claude usage · tiles · prompt.
+// The Main page: date + weather | system · koi pond · claude usage · tiles · prompt.
 Item {
   id: page
   required property var p
@@ -24,10 +24,17 @@ Item {
       p: page.p
       Layout.fillWidth: true
       Layout.fillHeight: false
-      Layout.preferredHeight: 165
+      Layout.preferredHeight: 126
       running: page.live
     }
-    UsageBox { p: page.p; Layout.fillWidth: true; Layout.preferredHeight: 104 }
+    // what's new in Claude Code | usage, as in the reference
+    RowLayout {
+      Layout.fillWidth: true
+      Layout.preferredHeight: 119
+      spacing: 7
+      NewsBox { p: page.p; live: page.live; Layout.preferredWidth: 112; Layout.fillHeight: true }
+      UsageBox { p: page.p; Layout.fillWidth: true; Layout.fillHeight: true }
+    }
     Tiles { p: page.p; Layout.alignment: Qt.AlignHCenter }
     PromptBar { p: page.p; Layout.fillWidth: true }
   }

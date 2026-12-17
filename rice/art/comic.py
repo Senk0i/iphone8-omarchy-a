@@ -67,7 +67,30 @@ def frond(c, angle, length, droop, width, color, rng):
     return pts_l + pts_r[::-1]
 
 
-def palm(cv, base, top, lean, trunk_w, color, rng, fronds=8, size=1.0, rings=None):
+def strands(cv, c, angle, length, droop, width, color, rng, sw=1.1, hi=None):
+    """Leaflets along a frond, one stroke each, hanging towards the ground; a
+    highlight stroke down the spine if `hi` is given."""
+    a = math.radians(angle)
+    tip = (c[0] + math.cos(a) * length, c[1] + math.sin(a) * length + droop)
+    mid = (c[0] + math.cos(a) * length * 0.55, c[1] + math.sin(a) * length * 0.55 - droop * 0.25)
+    for i in range(3, 22):
+        t = i / 22
+        x, y = bez(c, mid, tip, t)
+        xa, ya = bez(c, mid, tip, min(1, t + 0.01))
+        dx, dy = xa - x, ya - y
+        d = math.hypot(dx, dy) or 1
+        nx, ny = -dy / d, dx / d
+        ln = width * 2.3 * math.sin(math.pi * min(1, t * 1.1)) * (1 + rng.uniform(-0.2, 0.2))
+        for side in (1, -1):
+            ex, ey = x + nx * ln * side + dx / d * ln * 0.5, y + ny * ln * side + ln * 0.55
+            cv.path(f"M{x:.1f},{y:.1f} Q{x + nx * ln * side * 0.6:.1f},{y + ny * ln * side * 0.6:.1f} {ex:.1f},{ey:.1f}",
+                    stroke=color, sw=sw)
+    if hi:
+        pts = [bez(c, mid, tip, i / 12) for i in range(1, 11)]
+        cv.path("M" + " L".join(f"{x:.1f},{y - 0.8:.1f}" for x, y in pts), stroke=hi, sw=0.8)
+
+
+def palm(cv, base, top, lean, trunk_w, color, rng, fronds=8, size=1.0, rings=None, hi=None):
     ctrl = ((base[0] + top[0]) / 2 + lean, (base[1] + top[1]) / 2)
     cv.polygon(ribbon(base, ctrl, top, trunk_w, trunk_w * 0.55), color)
     if rings:                                     # trunk bands, in the paper colour
@@ -81,8 +104,18 @@ def palm(cv, base, top, lean, trunk_w, color, rng, fronds=8, size=1.0, rings=Non
         if k >= fronds // 2:
             ang = -90 + (k - fronds // 2 + 0.5) * (180 / (fronds - fronds // 2)) * 1.1 - 90 + rng.uniform(-10, 10)
         length = rng.uniform(52, 70) * size
-        cv.polygon(frond(top, ang, length, rng.uniform(14, 30) * size, 5.5 * size, color, rng), color)
-    cv.circle(top[0], top[1], 4 * size, color)
+        droop = rng.uniform(14, 30) * size
+        # a slimmer solid frond, with leaflet strands for its texture
+        cv.polygon(frond(top, ang, length, droop, 3.2 * size, color, rng), color)
+        strands(cv, top, ang, length, droop, 3.6 * size, color, rng, sw=1.0 * size + 0.3,
+                hi=hi if k % 2 == 0 else None)
+    # the crown: a knot of short stubs and the coconuts
+    for k in range(7):
+        a = math.radians(rng.uniform(0, 360))
+        cv.path(f"M{top[0]:.1f},{top[1]:.1f} l{math.cos(a) * 9 * size:.1f},{math.sin(a) * 6 * size:.1f}", stroke=color, sw=2.4 * size)
+    cv.circle(top[0], top[1], 4.5 * size, color)
+    for dx, dy in ((-3, 4), (3, 5), (0, 7)):
+        cv.circle(top[0] + dx * size, top[1] + dy * size, 2.6 * size, color)
 
 
 # -- the top spread --------------------------------------------------------
@@ -108,22 +141,65 @@ def top():
     cv.halftone(lambda x, y: 0.55, CREAM_DIM, cell=4.0, angle=0, max_r=0.38, bounds=(0, 296, 320, 318))
     cv.rect(0, 296, 320, 2, CREAM)
     # palms behind the deck
-    palm(cv, (40, 330), (110, 70), 45, 9, INK_DEEP, rng, fronds=9, size=1.0)
-    palm(cv, (150, 330), (230, 110), 30, 8, INK_DEEP, rng, fronds=8, size=0.85)
+    palm(cv, (40, 330), (110, 70), 45, 9, INK_DEEP, rng, fronds=9, size=1.0, rings="#2a2723")
+    palm(cv, (150, 330), (230, 110), 30, 8, INK_DEEP, rng, fronds=8, size=0.85, rings="#2a2723")
     # deck (cream, dot-shaded), pool (dark), ladder, umbrella, loungers
     deck = [(0, 330), (320, 318), (330, H), (0, H)]
     cv.polygon(deck, CREAM)
     cv.halftone(lambda x, y: 0.35 + 0.3 * smooth(330, H, y), CREAM_DIM, cell=4.5, angle=45, max_r=0.45, bounds=(0, 318, 330, H))
-    pool = [(70, 360), (300, 348), (318, 470), (110, 480)]
+    # the pool, in perspective: a cream coping with tile joints, the far wall's
+    # face with a waterline of tiles, then the water, darker at the far end,
+    # with rippling highlights and the moon's broken reflection
+    pool = [(70, 362), (300, 350), (318, 470), (110, 480)]
+    coping = [(58, 354), (310, 341), (332, 480), (98, 492)]
+    cv.polygon(coping, CREAM, extra=f'stroke="{INK}" stroke-width="1.5"')
+    def lerp(a, b, t): return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+    for k in range(1, 12):                                    # joints along the far and near coping
+        t = k / 12
+        a, b = lerp(coping[0], coping[1], t), lerp(pool[0], pool[1], t)
+        cv.path(f"M{a[0]:.1f},{a[1]:.1f} L{b[0]:.1f},{b[1]:.1f}", stroke=CREAM_DIM, sw=1)
+        a, b = lerp(coping[3], coping[2], t), lerp(pool[3], pool[2], t)
+        cv.path(f"M{a[0]:.1f},{a[1]:.1f} L{b[0]:.1f},{b[1]:.1f}", stroke=CREAM_DIM, sw=1)
     cv.polygon(pool, INK)
     cv.raw('<g ' + cv.clip("pool", f'<polygon points="{pts(pool)}"/>') + '>')
-    cv.halftone(lambda x, y: 0.25 + 0.35 * fbm(x / 40, y / 14, 1), CREAM_DIM, cell=5.0, angle=15, max_r=0.42, bounds=(60, 340, 330, 480))
+    # the far wall's face and its waterline tiles
+    cv.polygon([(70, 362), (300, 350), (302, 362), (72, 375)], "#2a2723")
+    for k in range(18):
+        t = (k + 0.5) / 18
+        x, y = lerp((71, 368), (301, 356), t)
+        cv.rect(x - 3.5, y - 2.2, 7, 4.4, CREAM_DIM if k % 2 else "#5a544a")
+    # water: lighter towards us, in a fine dot screen
+    cv.halftone(lambda x, y: 0.10 + 0.45 * smooth(372, 480, y) + 0.08 * fbm(x / 30, y / 10, 4),
+                CREAM_DIM, cell=3.4, angle=15, max_r=0.5, bounds=(60, 360, 330, 482))
+    # ripples: broken wavy highlights across the water, closer together far off
+    rr = random.Random(17)
+    y = 384
+    while y < 476:
+        t0 = (y - 362) / (480 - 362)
+        xl = 70 + (110 - 70) * t0; xr = 300 + (318 - 300) * t0
+        d = f"M{xl:.1f},{y:.1f}"
+        x = xl
+        while x < xr:
+            x2 = min(xr, x + rr.uniform(10, 18))
+            d += f" Q{(x + x2) / 2:.1f},{y - 2.2:.1f} {x2:.1f},{y:.1f}"
+            x = x2
+        gap = 6 + 10 * t0
+        cv.path(d, stroke=CREAM, sw=0.9 + 0.9 * t0, extra=f'stroke-dasharray="{gap:.0f} {gap * 0.8:.0f}" opacity="0.8"')
+        y += 7 + 8 * t0
+    # the moon, broken up on the water below where it hangs
+    for k in range(7):
+        yy = 392 + k * 11
+        w = 10 - k * 0.8 + rr.uniform(-1, 1)
+        cv.rect(236 - w / 2 + rr.uniform(-3, 3), yy, w, 2.4, CREAM)
     cv.raw('</g>')
-    cv.path(f"M70,360 L300,348 L318,470 L110,480 Z", stroke=CREAM, sw=2.5)
-    for x0 in (196, 214):                           # ladder rails
-        cv.path(f"M{x0},{336} Q{x0},{322} {x0 + 8},{322} L{x0 + 8},{372}", stroke=INK, sw=3)
-    for y0 in range(340, 372, 9):
-        cv.path(f"M196,{y0} L214,{y0}", stroke=INK, sw=2.5)
+    cv.path(f"M70,362 L300,350 L318,470 L110,480 Z", stroke=INK, sw=2)
+    # the ladder: two chrome rails over the far coping and down into the water
+    for x0 in (196, 214):
+        cv.path(f"M{x0},{336} Q{x0},{324} {x0 + 7},{324} Q{x0 + 12},{324} {x0 + 12},{334} L{x0 + 12},{376}",
+                stroke=INK, sw=3.2)
+        cv.path(f"M{x0 + 0.8},{334} Q{x0 + 0.8},{325.5} {x0 + 7},{325.5}", stroke=CREAM, sw=0.9)
+    for y0 in range(358, 380, 8):
+        cv.path(f"M208,{y0} L226,{y0}", stroke=INK, sw=2.4)
     ux = 140                                                          # umbrella, clear of the panel edge
     cv.path(f"M{ux},336 L{ux},258", stroke=INK, sw=2.5)
     cv.path(f"M{ux - 48},274 Q{ux},228 {ux + 48},274 Z", fill=CREAM, stroke=INK, sw=2)
@@ -147,9 +223,9 @@ def top():
     cv.halftone(lambda x, y: 0.2 + 0.5 * smooth(250, H, y), CREAM_DIM, cell=4.5, angle=45, max_r=0.5, bounds=(470, 230, W, H))
     cv.rect(470, 250, 4, H - 250, INK)
     rng2 = random.Random(8)
-    palm(cv, (360, H + 10), (420, 40), -40, 14, INK_DEEP, rng2, fronds=10, size=1.35)
-    palm(cv, (560, H + 10), (600, 70), 30, 12, INK_DEEP, rng2, fronds=10, size=1.2)
-    palm(cv, (470, H + 10), (500, 190), -10, 9, INK_DEEP, rng2, fronds=8, size=0.8)
+    palm(cv, (360, H + 10), (420, 40), -40, 14, INK_DEEP, rng2, fronds=10, size=1.35, rings=CREAM_DIM, hi=CREAM_DIM)
+    palm(cv, (560, H + 10), (600, 70), 30, 12, INK_DEEP, rng2, fronds=10, size=1.2, rings=CREAM_DIM, hi=CREAM_DIM)
+    palm(cv, (470, H + 10), (500, 190), -10, 9, INK_DEEP, rng2, fronds=8, size=0.8, rings="#2a2723")
     # the sign: a neon "SENK0I" in a box, original lettering. Neon = a red
     # tube (stroked letters) with a blurred red glow and a pale hot core.
     sx, sy, sw_, sh = 444, 118, 196, 92
@@ -167,7 +243,28 @@ def top():
     # the tube's mounting wire and a little underline flourish
     cv.path(f"M{sx + 34},{sy + 72} Q{sx + sw_ / 2},{sy + 80} {sx + sw_ - 34},{sy + 72}", stroke=RED, sw=2.4)
     cv.path(f"M{sx + 34},{sy + 72} Q{sx + sw_ / 2},{sy + 80} {sx + sw_ - 34},{sy + 72}", stroke="#f3c9bf", sw=0.8)
-    cv.path(f"M{sx + 40},{sy} L{sx + 40},{sy - 26} M{sx + sw_ - 40},{sy} L{sx + sw_ - 40},{sy - 26}", stroke=CREAM_DIM, sw=1.5)
+    # mounting: two posts with brackets, down to the wall below
+    for px in (sx + 40, sx + sw_ - 40):
+        cv.rect(px - 2, sy - 30, 4, 30, INK_DEEP, stroke=CREAM_DIM, sw=1)
+        cv.path(f"M{px - 7},{sy - 30} L{px + 7},{sy - 30}", stroke=CREAM_DIM, sw=2)
+    # marquee bulbs round the frame, every other one lit
+    n_top = 14
+    for i in range(n_top + 1):
+        for yy in (sy - 0.5, sy + sh + 0.5):
+            bx = sx + i * sw_ / n_top
+            cv.circle(bx, yy, 2.6, CREAM if i % 2 == 0 else "#5a544a")
+    for j in range(1, 6):
+        for xx in (sx - 0.5, sx + sw_ + 0.5):
+            by = sy + j * sh / 6
+            cv.circle(xx, by, 2.6, CREAM if j % 2 == 0 else "#5a544a")
+    # a plate hung under it on two chains: OPEN 24H
+    py, pw, ph = sy + sh + 16, 96, 22
+    pxl = sx + sw_ - pw - 10
+    for cx_ in (pxl + 12, pxl + pw - 12):
+        cv.path(f"M{cx_},{sy + sh + 3} L{cx_},{py}", stroke=CREAM_DIM, sw=1.2, extra='stroke-dasharray="2 2"')
+    cv.rect(pxl, py, pw, ph, CREAM, stroke=INK_DEEP, sw=2)
+    cv.raw(f'<text x="{pxl + pw / 2}" y="{py + 16}" text-anchor="middle" font-family="Adwaita Sans" '
+           f'font-weight="900" font-size="13" letter-spacing="1.5" fill="{INK_DEEP}">OPEN 24H</text>')
     cv.end()
 
     # panel frames
@@ -186,57 +283,73 @@ CAT_SPARKLES = [
 
 
 def cat():
+    """A cat on a window sill at night, seen from behind, looking out at a far
+    city: a sky that brightens towards the horizon, a glow of tiny lights
+    for the city, the window's frame down the left, the sill along the
+    bottom. Redrawn here, after the reference's composition."""
     W, H = 112 * S, 190 * S
     cv = Canvas(W, H, background=INK_DEEP)
-    base = H * 0.86                                    # the ridge the cat sits on
-    # a dark halftone sky, a little lighter towards the rooftops
-    sky = lambda x, y: 0.06 + 0.42 * smooth(H * 0.15, base, y) + 0.05 * fbm(x / 40, y / 40, 1)
-    cv.halftone(sky, CREAM_DIM, cell=3.6, angle=45, max_r=0.5, bounds=(0, 0, W, base))
-    # lots of small dot stars, more towards the top
-    cv.stars(150, CREAM, bounds=(0, 0, W, base - 30), seed=5, rmax=1.0,
-             density=lambda x, y: 1.1 - y / base)
-    for x, y, r in ((40, 160, 1.6), (180, 120, 1.5), (140, 30, 1.4), (200, 200, 1.3)):
-        cv.circle(x, y, r, CREAM)                      # a few brighter points
-
-    # a low city along the bottom: flat roofs, a water tower, an antenna, lit windows
+    base = H * 0.83                                    # the sill the cat sits on
+    hz = base - 6                                      # the far horizon, just above it
+    # sky: dark at the top, a halftone glow rising from the city below
+    sky = lambda x, y: 0.04 + 0.62 * smooth(H * 0.05, hz, y) ** 1.6 + 0.04 * fbm(x / 40, y / 40, 1)
+    cv.halftone(sky, CREAM_DIM, cell=3.2, angle=45, max_r=0.55, bounds=(0, 0, W, hz))
+    cv.stars(120, CREAM, bounds=(0, 0, W, hz * 0.6), seed=5, rmax=0.9,
+             density=lambda x, y: 1.1 - y / hz)
+    # the far city: a row of distant towers in soft charcoal against the glow,
+    # taller ones with antennas and a red light, rows of tiny lit windows
     rng = random.Random(21)
-    x = -4
+    x = -2
     while x < W:
-        w = rng.randint(16, 34); h = rng.randint(8, 34)
-        cv.rect(x, base - h, w, h + 4, INK)
-        for wy in range(int(base - h) + 4, int(base) - 2, 6):
-            for wx in range(int(x) + 3, int(x + w) - 3, 6):
-                if rng.random() < 0.18:
-                    cv.rect(wx, wy, 2.2, 2.6, RED if rng.random() < 0.15 else CREAM_DIM)
-        x += w + rng.randint(0, 2)
-    tx = W * 0.82                                      # a water tower on one roof
-    cv.rect(tx - 9, base - 52, 18, 14, INK)
-    cv.polygon([(tx - 11, base - 52), (tx, base - 60), (tx + 11, base - 52)], INK)
-    cv.path(f"M{tx - 7},{base - 38} L{tx - 9},{base - 24} M{tx + 7},{base - 38} L{tx + 9},{base - 24}", stroke=INK, sw=2)
-    cv.path(f"M{W * 0.18},{base - 30} L{W * 0.18},{base - 54} M{W * 0.18 - 5},{base - 46} L{W * 0.18 + 5},{base - 46}",
-            stroke=INK, sw=1.6)
-
-    # the roof the cat sits on, nearest of all
+        w = rng.uniform(7, 15)
+        tall = rng.random() < 0.28
+        h = rng.uniform(14, 30) if tall else rng.uniform(5, 14)
+        top = hz - h
+        shade = "#1d1b18" if rng.random() < 0.5 else "#262420"
+        cv.rect(x, top, w, h + 8, shade)
+        if tall and rng.random() < 0.6:                          # a stepped crown
+            cv.rect(x + w * 0.25, top - 4, w * 0.5, 4.5, shade)
+        if tall and rng.random() < 0.5:                          # an antenna and its light
+            ax = x + w / 2
+            cv.rect(ax - 0.4, top - 12, 0.8, 9, shade)
+            cv.circle(ax, top - 12, 1.0, RED)
+        for wy in range(int(top) + 2, int(hz) + 4, 3):           # windows: tiny lit dots in rows
+            for wx in range(int(x) + 2, int(x + w) - 1, 3):
+                if rng.random() < 0.32:
+                    cv.rect(wx, wy, 1.1, 1.3, CREAM if rng.random() < 0.6 else CREAM_DIM)
+        x += w + rng.uniform(0.5, 3)
+    # the sill: a ledge with halftone shading, its front edge lit
     cv.rect(0, base, W, H - base, INK)
-    cv.halftone(lambda x, y: 0.40 + 0.25 * smooth(base, H, y), CREAM_DIM, cell=3.2, angle=0, max_r=0.42,
-                bounds=(0, base + 4, W, H))
-    cv.rect(0, base, W, 2.5, CREAM)
+    cv.halftone(lambda x, y: 0.30 + 0.35 * smooth(base, H, y), CREAM_DIM, cell=3.0, angle=0, max_r=0.45,
+                bounds=(0, base + 3, W, H))
+    cv.rect(0, base, W, 2.2, CREAM_DIM)
+    cv.rect(0, base + 12, W, 1, "#3a3631")
+    # the window frame down the left: a shaded post with a lit edge
+    cv.rect(0, 0, 16, base, INK)
+    cv.halftone(lambda x, y: 0.45, CREAM_DIM, cell=3.0, angle=45, max_r=0.45, bounds=(0, 0, 14, base))
+    cv.rect(14, 0, 2, base, CREAM_DIM)
 
-    # the cat, from behind, sitting upright: solid black. The slim body of
-    # the first drawing; the tail thick enough to read at a glance, curled
-    # round the base and up at the tip.
-    cx = W * 0.52
-    cv.path(f"M{cx - 28},{base} C{cx - 34},{base - 40} {cx - 22},{base - 70} {cx},{base - 72} "
-            f"C{cx + 22},{base - 70} {cx + 34},{base - 40} {cx + 28},{base} Z", fill=INK_DEEP)
-    hy = base - 84
-    cv.circle(cx, hy, 17, INK_DEEP)
-    cv.polygon([(cx - 16, hy - 4), (cx - 13, hy - 27), (cx - 2, hy - 13)], INK_DEEP)
-    cv.polygon([(cx + 16, hy - 4), (cx + 13, hy - 27), (cx + 2, hy - 13)], INK_DEEP)
-    cv.path(f"M{cx + 20},{base - 5} C{cx + 46},{base + 1} {cx + 60},{base - 18} {cx + 52},{base - 36} "
-            f"C{cx + 48},{base - 44} {cx + 38},{base - 42} {cx + 38},{base - 34}",
-            stroke=INK_DEEP, sw=11)
-    cv.circle(cx + 38.5, base - 33.5, 5.5, INK_DEEP)
-    cv.rect(1.5, 1.5, W - 3, H - 3, "none", stroke=CREAM, sw=3)
+    # the cat, from behind: a round head on a short neck, shoulders sloping
+    # out in one smooth line to round haunches, ears up, the tail curling up
+    # close at its side. Solid black.
+    cx = W * 0.54
+    # slim: the haunches only about a third wider than the head
+    body = (f"M{cx - 20},{base} "
+            f"C{cx - 24},{base - 18} {cx - 21},{base - 44} {cx - 16},{base - 60} "
+            f"C{cx - 13},{base - 70} {cx - 10},{base - 76} {cx - 9},{base - 82} "
+            f"L{cx + 9},{base - 82} "
+            f"C{cx + 10},{base - 76} {cx + 13},{base - 70} {cx + 16},{base - 60} "
+            f"C{cx + 21},{base - 44} {cx + 24},{base - 18} {cx + 20},{base} Z")
+    cv.path(body, fill=INK_DEEP)
+    hy = base - 94
+    cv.raw(f'<ellipse cx="{cx}" cy="{hy}" rx="15" ry="14" fill="{INK_DEEP}"/>')
+    cv.polygon([(cx - 14, hy - 3), (cx - 11, hy - 24), (cx - 3, hy - 12)], INK_DEEP)
+    cv.polygon([(cx + 14, hy - 3), (cx + 11, hy - 24), (cx + 3, hy - 12)], INK_DEEP)
+    # the tail: out along the sill, then curling up by its side
+    # (thicker, and curling up high, against the bright sky, so it reads)
+    cv.path(f"M{cx + 14},{base - 2} C{cx + 34},{base + 1} {cx + 41},{base - 16} {cx + 37},{base - 32} "
+            f"C{cx + 34},{base - 42} {cx + 27},{base - 44} {cx + 26},{base - 37}", stroke=INK_DEEP, sw=8.5)
+    cv.circle(cx + 26.5, base - 37, 4.3, INK_DEEP)
     cv.save(OUT / "comic-cat.png")
 
 

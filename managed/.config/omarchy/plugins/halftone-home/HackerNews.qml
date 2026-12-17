@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Io
 
@@ -45,30 +46,52 @@ Box {
     return m < 60 ? m + "m" : (m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d")
   }
 
-  // header: cream band, bold title, a red mark
-  Rectangle {
+  // header: a cream band along the slanted top, its lower edge parallel, the
+  // title and the red mark tilted with it, like a strip pasted on the page
+  Item {
     id: head
-    // taller by the slant, with the title kept in the straight part below it
-    width: parent.width; height: 24 + Math.max(root.tl, root.tr)
-    color: root.p.cream
-    readonly property real mid: height - 12
-    Text {
-      anchors.left: parent.left; anchors.leftMargin: 8; anchors.verticalCenter: parent.top; anchors.verticalCenterOffset: head.mid
-      text: "HACKER NEWS"
-      color: root.p.ink; font.family: root.p.mono; font.pixelSize: 12; font.bold: true
+    width: parent.width; height: band + Math.max(root.tl, root.tr)
+    readonly property real band: 23
+    readonly property real angle: Math.atan2(root.tr - root.tl, Math.max(1, width)) * 180 / Math.PI
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      ShapePath {
+        strokeWidth: -1
+        fillColor: root.p.cream
+        startX: 0; startY: 0
+        PathLine { x: head.width; y: 0 }
+        PathLine { x: head.width; y: root.tr + head.band }
+        PathLine { x: 0; y: root.tl + head.band }
+        PathLine { x: 0; y: 0 }
+      }
     }
-    Text {
-      anchors.right: mark.left; anchors.rightMargin: 5; anchors.verticalCenter: parent.top; anchors.verticalCenterOffset: head.mid
-      visible: !!root.hn && root.hn.stale
-      text: "stale"
-      color: root.p.red; font.family: root.p.mono; font.pixelSize: 8
-    }
-    Rectangle {
-      id: mark
-      anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.top; anchors.verticalCenterOffset: head.mid
-      width: 15; height: 15
-      color: root.p.red; border.color: root.p.ink; border.width: 1
-      Text { anchors.centerIn: parent; text: "Y"; color: root.p.ink; font.family: root.p.mono; font.pixelSize: 10; font.bold: true }
+    Item {
+      width: head.width; height: head.band
+      y: (root.tl + root.tr) / 2
+      rotation: head.angle
+      Text {
+        // centred in the band's room left of the Y mark
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: -(mark.width + mark.anchors.rightMargin) / 2
+        anchors.verticalCenter: parent.verticalCenter
+        text: "HACKER NEWS"
+        color: root.p.ink; font.family: root.p.display; font.pixelSize: 13; font.weight: Font.Black
+        font.letterSpacing: 2.6
+      }
+      Text {
+        anchors.right: mark.left; anchors.rightMargin: 5; anchors.verticalCenter: parent.verticalCenter
+        visible: !!root.hn && root.hn.stale
+        text: "stale"
+        color: root.p.red; font.family: root.p.mono; font.pixelSize: 8
+      }
+      Rectangle {
+        id: mark
+        anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter
+        width: 15; height: 15
+        color: root.p.red; border.color: root.p.ink; border.width: 1.5
+        Text { anchors.centerIn: parent; text: "Y"; color: root.p.ink; font.family: root.p.display; font.pixelSize: 10; font.weight: Font.Black }
+      }
     }
   }
 

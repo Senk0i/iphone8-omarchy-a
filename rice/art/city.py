@@ -47,7 +47,10 @@ def sky(kind):
     """One skyline per weather: clear-day, clear-night, cloudy, storm, fog.
     The buildings are the same in each (same seed); the weather that moves
     (rain, snow, wind, lightning) is drawn live by CityWeather.qml."""
-    W, H = 329 * S, 225 * S
+    # the whole screen's width, and the page's top as well: the horizontal home
+    # screen runs it edge to edge and up under the (hidden) bar
+    W, H = 375 * S, 270 * S
+    kx, ky = W / 658, H / 450                  # the layout was made for 658 x 450
     rng = random.Random(14)
     day = kind == "clear-day"
     cv = Canvas(W, H, background=INK_DEEP)
@@ -59,20 +62,21 @@ def sky(kind):
         for _ in range(46):
             sx, sy = srng.uniform(0, W), srng.uniform(0, H * 0.55)
             cv.circle(sx, sy, srng.choice((0.9, 1.2, 1.2, 1.8)), CREAM if srng.random() < 0.5 else CREAM_DIM)
-        cv.circle(452, 74, 22, CREAM)
-        cv.circle(463, 66, 20, INK_DEEP)
+        cv.circle(452 * kx, 74 * ky + 40, 22, CREAM)
+        cv.circle(463 * kx, 66 * ky + 40, 20, INK_DEEP)
     if day:
         # the sun: a halftone glow round a solid disc
-        cv.halftone(lambda x, y: max(0.0, 1 - math.hypot(x - 450, y - 80) / 90) * 0.9, CREAM,
-                    cell=4.0, angle=45, max_r=0.55, bounds=(350, 0, 550, 180))
-        cv.circle(450, 80, 30, CREAM)
+        sx, sy = 450 * kx, 80 * ky + 40
+        cv.halftone(lambda x, y: max(0.0, 1 - math.hypot(x - sx, y - sy) / 90) * 0.9, CREAM,
+                    cell=4.0, angle=45, max_r=0.55, bounds=(sx - 100, 0, sx + 100, sy + 100))
+        cv.circle(sx, sy, 30, CREAM)
     lit = 0.35 if day else 1.0                       # fewer lit windows by day
 
     base = H                                         # the buildings run off the bottom
     # far row: low halftone blocks with sparse windows
     x = 0
     while x < W:
-        w = rng.uniform(40, 80); h = rng.uniform(120, 220)
+        w = rng.uniform(40, 80); h = rng.uniform(120, 220) * ky
         cv.rect(x, base - h, w, h, "#2a2723")
         windows(cv, x + 6, base - h + 10, w - 12, h - 14, int(w // 10), int(h // 14), rng, lit=0.25 * lit,
                 color=CREAM_DIM, ww=3, wh=4)
@@ -80,6 +84,7 @@ def sky(kind):
 
     # mid row: halftone-shaded towers with lit grids and antennas
     mids = [(150, 70, 300), (240, 54, 250), (300, 64, 330), (420, 56, 270), (520, 60, 230)]
+    mids = [(bx * kx, bw * kx, bh * ky) for bx, bw, bh in mids]
     for bx, bw, bh in mids:
         top = base - bh
         cv.rect(bx, top, bw, bh, INK)
@@ -93,7 +98,7 @@ def sky(kind):
             cv.circle(ax + 1.2, top - 60, 2.4, RED)
 
     # front left: a tall dark tower in solid black, a ladder of cream windows
-    lx, lw, lh = 0, 128, 420
+    lx, lw, lh = 0, 128, 420 * ky
     cv.rect(lx, base - lh, lw, lh, INK_DEEP)
     for j in range(int(lh // 20)):
         for i in range(5):
@@ -104,7 +109,7 @@ def sky(kind):
         cv.rect(lx + 4 + i * 8, base - lh - 10, 4, 6, CREAM)
 
     # front right: a wide tower with a dense window mesh
-    rx, rw, rh = W - 150, 150, 330
+    rx, rw, rh = W - 160, 160, 330 * ky
     cv.rect(rx, base - rh, rw, rh, INK)
     for j in range(int(rh // 12)):
         for i in range(int(rw // 9)):
@@ -121,64 +126,108 @@ def sky(kind):
 
 
 def eye():
-    W, H = 150 * S, 140 * S
-    cv = Canvas(W, H, background=CREAM)
-    cx, cy = W * 0.47, H * 0.62
-    # skin: halftone shading, darker round the eye socket and towards the top right
+    """A comic close-up of an eye, like a panel cut from a page: fine halftone
+    skin, a heavy brow, a lock of hair top right, the whole almond with a big
+    iris, long outer lashes. Drawn in points (scaled by S); the bottom edge is
+    kept quiet, since the box is slanted there. No frame: the box rules it."""
+    Wp, Hp = 150, 140
+    cv = Canvas(Wp * S, Hp * S, background=CREAM)
+    cv.raw(f'<g transform="scale({S})">')
+    cx, cy = 74, 76                       # the iris
+    L, R = (10, 80), (140, 72)            # the corners of the eye
+    up_c, lo_c = (66, 34), (80, 110)      # lid curves' control points
+
+    def lid(t, c):                        # a point on a lid at t in 0..1
+        return ((1 - t) ** 2 * L[0] + 2 * (1 - t) * t * c[0] + t * t * R[0],
+                (1 - t) ** 2 * L[1] + 2 * (1 - t) * t * c[1] + t * t * R[1])
+
+    # skin: fine dots, darker in the socket under the brow and to the top right
     def skin(x, y):
-        d = math.hypot((x - cx) / 1.6, (y - cy))
-        return 0.18 + 0.40 * smooth(120, 30, d) * 0.6 + 0.22 * smooth(W * 0.4, W, x) * smooth(H, 0, y)
-    cv.halftone(skin, INK, cell=4.2, angle=45, max_r=0.55)
+        socket = smooth(48, 10, math.hypot((x - cx) / 1.7, (y - cy + 18) / 1.1))
+        corner = smooth(70, 150, x) * smooth(60, 0, y)
+        cheek = smooth(110, 140, y) * 0.25
+        return 0.10 + 0.42 * socket + 0.35 * corner + cheek
+    cv.halftone(skin, INK, cell=2.3, angle=45, max_r=0.58, bounds=(0, 0, Wp, Hp), min_r=0.18)
 
-    # hair: a fall of wavy strands in the top right corner
-    for k in range(18):
-        x0 = W * 0.62 + k * 7
-        d = f"M{x0},-4 "
-        for t in range(1, 8):
-            d += f"Q{x0 + 6 * math.sin(t + k):.1f},{t * 12 - 6} {x0 + 4 * math.sin(t * 1.3 + k) + t * 2:.1f},{t * 12}"
-            d += " "
-        cv.path(d, stroke=INK_DEEP, sw=2.4)
+    # brow: thick and tapered, a hair texture of short strokes along it
+    cv.path("M6,46 Q58,8 134,26 Q120,34 70,36 Q30,40 6,46 Z", fill=INK_DEEP)
+    for k in range(26):
+        t = k / 25
+        x = 12 + t * 116
+        y = 42 - 22 * math.sin(math.pi * (0.15 + 0.7 * t)) + 2
+        cv.path(f"M{x:.1f},{y:.1f} l{3 + 2 * t:.1f},{-4:.1f}", stroke=INK_DEEP, sw=0.9)
 
-    # everything from the brow down, a third larger: the eye fills the panel
-    cv.raw(f'<g transform="translate({cx},{cy}) scale(1.36) translate({-cx},{-cy})">')
-    # brow: a thick, tapered arc
-    cv.path(f"M{cx - 110},{cy - 62} Q{cx - 10},{cy - 112} {cx + 110},{cy - 70} "
-            f"Q{cx + 10},{cy - 98} {cx - 110},{cy - 62} Z", fill=INK_DEEP)
+    # the crease above the lid
+    cv.path("M22,60 Q66,30 128,52", stroke=INK_DEEP, sw=1.3)
 
-    # the eye: almond white, upper lid line heavy, lower light
-    upper = f"M{cx - 100},{cy} Q{cx - 10},{cy - 72} {cx + 100},{cy - 8}"
-    lower = f"Q{cx + 10},{cy + 52} {cx - 100},{cy} Z"
+    upper = f"M{L[0]},{L[1]} Q{up_c[0]},{up_c[1]} {R[0]},{R[1]}"
+    lower = f"Q{lo_c[0]},{lo_c[1]} {L[0]},{L[1]} Z"
     cv.path(upper + " " + lower, fill=CREAM)
     clip = cv.clip("eyeclip", f'<path d="{upper} {lower}"/>')
     cv.raw(f'<g {clip}>')
-    # a shadow of the lid across the top of the white
-    cv.halftone(lambda x, y: 0.5 * smooth(cy - 10, cy - 50, y), INK, cell=3.2, angle=30, max_r=0.5,
-                bounds=(cx - 100, cy - 70, cx + 100, cy + 50))
-    # iris: halftone rings, dark pupil, two highlights
-    cv.circle(cx + 6, cy - 4, 36, INK)
-    cv.halftone(lambda x, y: 0.35 + 0.4 * smooth(0, 36, math.hypot(x - cx - 6, y - cy + 4)), CREAM_DIM,
-                cell=2.6, angle=15, max_r=0.5, bounds=(cx - 30, cy - 40, cx + 42, cy + 32))
-    cv.circle(cx + 6, cy - 4, 15, INK_DEEP)
-    cv.circle(cx - 6, cy - 16, 7, CREAM)
-    cv.circle(cx + 20, cy + 8, 3, CREAM)
+    # the white: shaded under the lid and into the corners
+    cv.halftone(lambda x, y: 0.55 * smooth(cy - 6, cy - 34, y) + 0.4 * smooth(40, 8, abs(x - 75) - 30) * 0.0
+                + 0.45 * smooth(cx - 40, cx - 66, x) + 0.35 * smooth(cx + 44, cx + 66, x),
+                INK, cell=2.0, angle=30, max_r=0.55, bounds=(L[0], 30, R[0], 112), min_r=0.15)
+    # iris: dark, radial streaks, a rim, the pupil and two highlights
+    cv.circle(cx, cy, 25, INK)
+    cv.halftone(lambda x, y: 0.15 + 0.55 * smooth(6, 24, math.hypot(x - cx, y - cy)) * 0.0
+                + 0.5 * smooth(24, 10, math.hypot(x - cx, y - cy)) * smooth(10, 14, math.hypot(x - cx, y - cy)),
+                CREAM_DIM, cell=1.8, angle=15, max_r=0.5, bounds=(cx - 25, cy - 25, cx + 25, cy + 25), min_r=0.15)
+    for k in range(28):
+        a = k / 28 * 2 * math.pi
+        r0, r1 = 12, 22 + (k % 3)
+        cv.path(f"M{cx + r0 * math.cos(a):.1f},{cy + r0 * math.sin(a):.1f} "
+                f"L{cx + r1 * math.cos(a):.1f},{cy + r1 * math.sin(a):.1f}", stroke=INK_DEEP, sw=0.7)
+    cv.circle(cx, cy, 25, "none", extra=f'stroke="{INK_DEEP}" stroke-width="2"')
+    cv.circle(cx, cy, 11, INK_DEEP)
+    # the lid's shadow over the top of the iris
+    cv.path(f"M{L[0]},{L[1]} Q{up_c[0]},{up_c[1] + 10} {R[0]},{R[1]} L{R[0]},0 L{L[0]},0 Z",
+            fill=INK_DEEP, extra='opacity="0.35"')
+    # glisten: a big soft catchlight with a hard core, a window-shaped
+    # reflection, a small second light, a wet sheen round the iris's lower
+    # rim, and a glint on the lower lid's waterline
+    cv.halftone(lambda x, y: 0.9 * smooth(15, 4, math.hypot(x - (cx - 9), y - (cy - 5))),
+                CREAM, cell=1.4, angle=0, max_r=0.55, bounds=(cx - 24, cy - 25, cx + 6, cy + 5), min_r=0.12)
+    cv.circle(cx - 9, cy - 5, 7.5, CREAM)
+    cv.circle(cx - 11, cy - 7, 2.6, "#fbf6ea")
+    cv.path(f"M{cx + 5},{cy - 9} l5,-1 l1,5 l-5,1 Z", fill=CREAM, extra='opacity="0.9"')
+    cv.circle(cx + 10, cy + 8, 2.4, CREAM)
+    cv.circle(cx + 3, cy + 13, 1.1, CREAM)
+    cv.path(f"M{cx - 19},{cy + 9} Q{cx},{cy + 24} {cx + 19},{cy + 9}", stroke=CREAM_DIM, sw=1.2, extra='opacity="0.85"')
+    cv.path(f"M{cx - 14},{cy + 12} Q{cx},{cy + 20} {cx + 14},{cy + 12}", stroke=CREAM, sw=0.6)
     cv.raw('</g>')
-    cv.path(upper, stroke=INK_DEEP, sw=7)
-    cv.path(f"M{cx + 100},{cy - 8} Q{cx + 10},{cy + 52} {cx - 100},{cy}", stroke=INK_DEEP, sw=2.4)
-    # lashes: strokes off the upper lid, longer towards the outer corner
-    for i in range(11):
-        t = 0.35 + i * 0.06
-        px = (1 - t) ** 2 * (cx - 100) + 2 * (1 - t) * t * (cx - 10) + t * t * (cx + 100)
-        py = (1 - t) ** 2 * cy + 2 * (1 - t) * t * (cy - 72) + t * t * (cy - 8)
-        ln = 10 + 16 * t
-        cv.path(f"M{px:.1f},{py:.1f} q{ln * 0.5:.1f},{-ln * 0.6:.1f} {ln:.1f},{-ln * 0.5:.1f}", stroke=INK_DEEP, sw=2.2)
-    # a crease line above the lid
-    cv.path(f"M{cx - 70},{cy - 34} Q{cx},{cy - 76} {cx + 90},{cy - 30}", stroke=INK_DEEP, sw=2)
+
+    # lid lines: the upper heavy and tapering, the lower light
+    cv.path(f"{upper} Q{up_c[0] + 4},{up_c[1] + 13} {L[0]},{L[1]} Z", fill=INK_DEEP)
+    cv.path(f"M{R[0]},{R[1]} Q{lo_c[0]},{lo_c[1]} {L[0]},{L[1]}", stroke=INK_DEEP, sw=1.4)
+    # upper lashes: from the middle out, longer and curling towards the outer corner
+    for i in range(16):
+        t = 0.30 + i * 0.045
+        x, y = lid(t, up_c)
+        ln = 6 + 15 * (t - 0.3) / 0.7
+        cv.path(f"M{x:.1f},{y:.1f} q{ln * 0.35:.1f},{-ln * 0.75:.1f} {ln * 0.95:.1f},{-ln * 0.75:.1f}",
+                stroke=INK_DEEP, sw=1.6 - 0.6 * (t - 0.3))
+    # lower lashes: short and sparse
+    for i in range(10):
+        t = 0.45 + i * 0.05
+        x = (1 - t) ** 2 * R[0] + 2 * (1 - t) * t * lo_c[0] + t * t * L[0]
+        y = (1 - t) ** 2 * R[1] + 2 * (1 - t) * t * lo_c[1] + t * t * L[1]
+        cv.path(f"M{x:.1f},{y:.1f} l{-1.5:.1f},{3 + (i % 2):.1f}", stroke=INK_DEEP, sw=0.8)
+    # the waterline: a thin wet highlight just above the lower lid
+    cv.path(f"M{R[0] - 14},{R[1] + 6} Q{lo_c[0]},{lo_c[1] - 6} {L[0] + 14},{L[1] + 2}", stroke=CREAM, sw=0.8, extra='opacity="0.9"')
+    # a tiny star of light on the white, near the inner corner
+    for dx, dy in ((4, 0), (0, 4)):
+        cv.path(f"M{30 - dx},{78 - dy} L{30 + dx},{78 + dy}", stroke=CREAM, sw=0.9)
+    # the tear duct
+    cv.path(f"M{L[0] + 2},{L[1]} q5,-3 9,1", stroke=INK_DEEP, sw=1)
     cv.raw('</g>')
-    cv.rect(1.5, 1.5, W - 3, H - 3, "none", stroke=CREAM, sw=3)
     cv.save(OUT / "city-eye.png")
 
 
 if __name__ == "__main__":
-    for k in ("clear-day", "clear-night", "cloudy", "storm", "fog"):
-        sky(k)
+    import sys
+    if sys.argv[1:] != ["eye"]:
+        for k in ("clear-day", "clear-night", "cloudy", "storm", "fog"):
+            sky(k)
     eye()
