@@ -81,7 +81,8 @@ itself, swiped sideways (see below). The three pages:
   `~/.local/state/halftone/weather-test`; delete it to go back.
 - **Control center:** the net panel (Wi-Fi signal, tap-to-reveal IP, SSH
   sessions, last login, listening ports) sits in the empty space under the
-  tiles. (Vertical home screen only, for now: see below.)
+  tiles. With the horizontal home screen it shows once the center is open
+  and stays until it closes (it can't see the center's pages or a drag).
 
 ### Horizontal home screen
 
@@ -117,8 +118,7 @@ moves a dock icon as a drag does.
 
 Not there yet (Omarchy gives third-party plugins a narrower API than its
 own home screen): pull-down search, the long-press app menu, double-tap for
-the wallpaper picker, Omarchy's hidden-app list, and the control center's
-net panel (it comes back with `off`).
+the wallpaper picker, and Omarchy's hidden-app list.
 
 <p>
 <img src="docs/screenshots/terminal.png" width="250" alt="foot with fastfetch and starship">
@@ -303,7 +303,6 @@ From the test report in `test-report/` (filed upstream):
 | Rotation lags 1–2 s, once about 3 s. | Lock rotation (`omarchy-rotation-lock on`) if it gets in the way. |
 | **GPU faults black out the session**: VS Code (Electron) and, in testing, large mipmapped images moved every frame in QML caused kernel `GPU MMU fault` + resets; the screen stayed black or stuck. | VS Code runs without the GPU (`~/.vscode/argv.json`, `~/.config/code-flags.conf`); the rice moves only plain shapes and small sprites. Recovery steps above. |
 | **No native Spotify or YouTube app for ARM Linux**: Spotify's client is x86-only, and `spotify-player`'s built-in app ID is refused by Spotify ("redirect_uri: Not matching configuration"). | YouTube as an Omarchy web app (in the app library). Spotify would need your own Spotify developer app ID. |
-| (This repo, not upstream.) **Net panel missing from the control center with the horizontal home screen on**: the panel was hosted through Omarchy's Today page, which the horizontal home screen replaces, and a third-party plugin can't reach the control center. | `scripts/homescreen.sh off` brings it back. Planned: move it onto a halftone page. |
 
 ## Repo layout
 
