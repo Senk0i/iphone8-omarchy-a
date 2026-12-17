@@ -8,9 +8,17 @@ back.
 
 ## The rice
 
-Charcoal paper, cream ink, one muted red: an original comic-panel look. All
-the art is drawn by scripts in `rice/art/` (no copied images, characters or
-logos). The home screen's Today card has three pages, flipped vertically:
+Charcoal paper, cream ink, one muted red, comic-panel halftone.
+
+**Design credit:** the look and layout are based on the Omarchy home screen shown in a video by
+[@simonschubert on X](https://x.com/simonschubert):
+the boxed weather and system cards, the koi pond, the Claude usage meters,
+the agent picker and "open an app or ask claude…" prompt bar, and the
+comic and city pages. This is a rebuild of that design for an iPhone 8,
+not my own. The images here are redrawn by scripts in `rice/art/` rather
+than copied from the videos.
+
+The home screen's Today card has three pages, flipped vertically:
 
 <p>
 <img src="docs/screenshots/main.png" width="250" alt="Main page">
