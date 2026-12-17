@@ -1,8 +1,64 @@
 # iphone8-omarchy-a
 
-Backup and recovery runbook for Omarchy A on an iPhone 8. If the phone dies
-or gets reinstalled: install Omarchy A (below), clone this repo on the phone,
-run `./bootstrap.sh`, log out and back in.
+Backup and recovery runbook for Omarchy A on an iPhone 8, and the
+**halftone rice** that runs on it. If the phone dies or gets reinstalled:
+install Omarchy A (below), clone this repo on the phone, run
+`./bootstrap.sh`, log out and back in. Everything in the screenshots comes
+back.
+
+## The rice
+
+Charcoal paper, cream ink, one muted red: an original comic-panel look. All
+the art is drawn by scripts in `rice/art/` (no copied images, characters or
+logos). The home screen's Today card has three pages, flipped vertically:
+
+<p>
+<img src="docs/screenshots/main.png" width="250" alt="Main page">
+<img src="docs/screenshots/comic.png" width="250" alt="Comic page">
+<img src="docs/screenshots/city.png" width="250" alt="City page">
+</p>
+
+- **Main:** date and weather (Open-Meteo, cached 30 min), a fastfetch-style
+  system card, a pixel koi pond, Claude usage (Omarchy's own collector, run
+  when the card shows and every 5 min while it does, with the fetch time),
+  launch tiles and a prompt bar.
+- **Comic:** two halftone panels (pool, palms and a neon SENK0I sign),
+  now-playing for any MPRIS player, a watchlist (SCHD VOO NVDA AAPL TSM from
+  Yahoo's chart endpoint, hourly; tap a row to feature it, remembered), and
+  a cat under twinkling stars.
+- **City:** a rainy skyline with a clock box and a live weather tag, agent
+  tiles, a halftone eye, a compact system card and Hacker News' top 4 (tap
+  opens Firefox; cached 30 min).
+- **Control center:** the net panel (Wi-Fi signal, tap-to-reveal IP, SSH
+  sessions, last login, listening ports) sits in the empty space under the
+  tiles.
+
+<p>
+<img src="docs/screenshots/terminal.png" width="250" alt="foot with fastfetch and starship">
+<img src="docs/screenshots/keyboard.png" width="250" alt="on-screen keyboard">
+<img src="docs/screenshots/lock.png" width="250" alt="lock screen">
+</p>
+
+Also themed: foot (from the theme), fastfetch (a phone-sized layout with a
+halftone logo), starship, the on-screen keyboard's colors, notifications and
+the lock screen (`themes/halftone/shell.toml`), four wallpapers, and icons
+for the apps Omarchy's set lacks. Only user-level extension points are used:
+a plugin, a theme, an icon set, stow-linked dotfiles.
+
+**Battery and CPU.** Anything that moves runs at a capped frame rate, rests
+after a while, and stops when the card isn't on screen (another page, an app
+in front, the lock screen, the screen off). Each frame redraws the whole
+screen, about 1.9 % CPU per frame per second on the A11. Measured idle CPU
+of the shell, untouched:
+
+| Page | Moving | Then | Resting |
+|---|---|---|---|
+| Main (koi) | 11–13 % at 6 fps, 45 s | 4 % at 2 fps | 0.6 % |
+| Comic (stars) | 2.8–3.4 % at 2 fps, 45 s | about 1 % (a twinkle every 2 s) | 0.1–0.3 % |
+| City (rain) | 7.3 % at 4 fps, 45 s | | 0.2–0.7 % |
+
+A tap wakes an animation. To redraw the art: `cd rice/art && python3
+comic.py` (or `city.py`, `koi.py`, `wallpaper.py`, `wallpapers.py`).
 
 ## Hardware
 
@@ -54,6 +110,21 @@ Linux isn't on the phone's normal boot path: each cold boot goes through DFU.
    Side but keep holding Volume Down for another 5–10 s. The screen stays
    black in DFU; if an Apple logo appears, start again.
 3. On the laptop: `orchard launch`
+
+A reboot from Linux goes back to iOS; to get Linux again, repeat the DFU
+steps and `orchard launch`.
+
+### If the screen freezes or goes black (session still running)
+
+Seen after a GPU fault (see known issues). Over SSH:
+
+```bash
+omarchy-restart-shell          # restarts the shell; often enough
+# still black? restart the compositor (closes open apps, back at the lock screen):
+export $(tr '\0' '\n' < /proc/$(pgrep -x quickshell)/environ | grep -E '^(LABWC_PID|WAYLAND_DISPLAY|XDG_RUNTIME_DIR)='); labwc --exit
+```
+
+Check `journalctl -k | grep -i 'gpu'` for `GPU MMU fault` lines first.
 
 ## 5. SSH in
 
@@ -121,8 +192,9 @@ git push
 
 | Folder | How it's installed | What goes there |
 |---|---|---|
-| `dotfiles/<package>/` | GNU stow symlinks | Files Omarchy never rewrites: bash, labwc, fastfetch, starship, fontconfig, qtengine, Omarchy hooks/branding, PATH, desktop entries, and later the rice's plugins, themes and backgrounds. |
-| `managed/` | copied | Files Omarchy **replaces** when it saves them (`shell.json` via `jq … && mv`, `foot.ini` via `sed -i`, Qt app configs), which would turn a symlink into a plain file: home screen/dock/bar (`.config/omarchy-ipad/shell.json`), foot, folio, omactivity, mimeapps, theme name. |
+| `dotfiles/<package>/` | GNU stow symlinks | Files Omarchy never rewrites: bash, labwc, fastfetch (config + logo), starship, fontconfig, qtengine, Omarchy hooks/branding, PATH, desktop entries. |
+| `managed/` | copied | Files Omarchy **replaces** when it saves them (`shell.json` via `jq … && mv`, `foot.ini` via `sed -i`, Qt app configs, web-app launchers), which would turn a symlink into a plain file: home screen/dock/bar (`.config/omarchy-ipad/shell.json`), foot, folio, omactivity, mimeapps, the YouTube web app, theme name. |
+| `managed/` folders | copied whole | Omarchy refuses symlinks in a plugin folder, and copies a theme elsewhere: the `halftone-home` plugin (all three pages), the `halftone` theme (palette, `shell.toml`, wallpapers), the papercraft icon additions. |
 
 The list lives in `scripts/files.sh`. On this device, the shell reads
 `~/.config/omarchy-ipad/shell.json`, not upstream Omarchy's
@@ -141,6 +213,8 @@ From the test report in `test-report/` (filed upstream):
 | **Doesn't charge from the laptop's USB port** (stays at about -600 mA). | Use a wall charger: about +420–530 mA. |
 | **Battery % jumps when the charger connects** (78 % → 57 % seen; the full-capacity estimate went 4.98 → 3.87 Wh). The gauge re-estimates; the pack is at 1184 cycles, about 72 % of design. | Cosmetic; read the level after a few minutes on charge. |
 | Rotation lags 1–2 s, once about 3 s. | Lock rotation (`omarchy-rotation-lock on`) if it gets in the way. |
+| **GPU faults black out the session**: VS Code (Electron) and, in testing, large mipmapped images moved every frame in QML caused kernel `GPU MMU fault` + resets; the screen stayed black or stuck. | VS Code runs without the GPU (`~/.vscode/argv.json`, `~/.config/code-flags.conf`); the rice moves only plain shapes and small sprites. Recovery steps above. |
+| **No native Spotify or YouTube app for ARM Linux**: Spotify's client is x86-only, and `spotify-player`'s built-in app ID is refused by Spotify ("redirect_uri: Not matching configuration"). | YouTube as an Omarchy web app (in the app library). Spotify would need your own Spotify developer app ID. |
 
 ## Repo layout
 
@@ -150,7 +224,11 @@ capture.sh            live config → repo
 scripts/files.sh      what is backed up, and how
 scripts/secret-scan.sh  pre-commit secret check
 dotfiles/             stow packages, mirrored by path under $HOME
-managed/              copied configs + theme.name
+managed/              copied configs + theme.name; the plugin, theme, icons
+  .config/omarchy/plugins/halftone-home/   the Today card (QML + data scripts)
+rice/art/             scripts that draw every image (python3, no deps)
+rice/perf.sh          CPU/battery sampler for the card
+docs/screenshots/     the images above (grim, on the phone)
 packages/             pacman -Qqen / -Qqem
 test-report/          the upstream test report and issues
 ```
