@@ -30,7 +30,8 @@ MANAGED=(
   ".config/folio/folio.conf"           # Qt settings (atomic save)
   ".config/omactivity/omactivity.conf" # Qt settings (atomic save)
   ".config/mimeapps.list"              # xdg-mime / omarchy-default-*
-  ".local/share/applications/YouTube.desktop"  # omarchy-webapp-install writes it
+  ".local/share/applications/YouTube.desktop"
+  ".config/code-flags.conf"  # VS Code off the GPU (it faults the A11)
 )
 
 # MANAGED_DIRS: whole folders copied in and out, never linked. Omarchy
