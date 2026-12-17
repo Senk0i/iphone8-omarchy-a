@@ -1,64 +1,51 @@
 # iphone8-omarchy-a
 
-Backup and recovery runbook for Omarchy A on an iPhone 8, and the
-**halftone rice** that runs on it. If the phone dies or gets reinstalled:
-install Omarchy A (below), clone this repo on the phone, run
-`./bootstrap.sh`, log out and back in. Everything in the screenshots comes
-back.
-
-## What this is
-
 Linux on an iPhone 8: [Omarchy A](https://github.com/OrchardLinux/omarchy-a)
-(Arch Linux ARM with a touch-first desktop, installed with OrchardLinux's
-`orchard` tool), plus a home-screen rice drawn in comic-book halftone. This
-repo is two things at once:
+(Arch Linux ARM, touch-first desktop) with a comic-book **halftone rice**,
+plus the runbook and `bootstrap.sh` to put it all back after a reinstall.
 
-- **a recovery kit** for this phone: the install and cold-boot steps, the
-  known issues and their fixes, and `bootstrap.sh`, which puts every package,
-  dotfile, plugin and theme back after a reinstall;
-- **the halftone rice**: an Omarchy shell plugin (QML) with weather, system,
-  Claude usage, music, a stock watchlist and Hacker News on three animated
-  comic-panel pages (paged vertically on Today, or, switched on, as the
-  home screen's own pages, swiped sideways), a matching theme, wallpapers, terminal, keyboard and
-  lock screen. Every image is drawn by a script in `rice/art/`.
-
-It is tuned for a 2 GB, A11 phone: animations cap their frame rate, rest
-when idle and stop off screen (numbers below). Only user-level extension
-points are used; nothing under `/usr` is changed.
-
-<p>
-<img src="docs/screenshots/main.png" width="200" alt="Main page">
-<img src="docs/screenshots/city.png" width="200" alt="City page">
-<img src="docs/screenshots/terminal.png" width="200" alt="Terminal">
-<img src="docs/screenshots/lock.png" width="200" alt="Lock screen">
+<p align="center">
+<img src="docs/screenshots/main.png" width="190" alt="Main page">
+<img src="docs/screenshots/comic.png" width="190" alt="Comic page">
+<img src="docs/screenshots/city.png" width="190" alt="City page">
+<img src="docs/screenshots/apps.png" width="190" alt="All apps">
 </p>
+<p align="center">
+<img src="docs/screenshots/terminal.png" width="190" alt="Terminal">
+<img src="docs/screenshots/keyboard.png" width="190" alt="On-screen keyboard">
+<img src="docs/screenshots/lock.png" width="190" alt="Lock screen">
+</p>
+
+<p align="center"><sub>Swipe left: Main → Comic → City → all apps.</sub></p>
+
+**Inspiration:** the design is based on the Omarchy home screen by
+[@simonschubert](https://x.com/simonschubert), rebuilt for the iPhone 8.
+All art is redrawn by scripts in `rice/art/`.
+
+## Contents
+
+- [The rice](#the-rice) · [Horizontal home screen](#horizontal-home-screen)
+- Recovery: [hardware](#hardware) · [install](#3-install-omarchy-a) ·
+  [cold boot](#4-cold-boot-after-power-off-or-a-dead-battery) ·
+  [SSH](#5-ssh-in) · [restore](#6-restore-this-setup)
+- [Known issues](#known-issues-and-workarounds) · [Repo layout](#repo-layout) · [License](#license)
+
+## The rice
+
+Charcoal paper, cream ink, one muted red, comic-panel halftone. An Omarchy
+shell plugin (QML), a matching theme, wallpapers, terminal, keyboard and lock
+screen. Tuned for a 2 GB A11 phone: animations cap their frame rate, rest
+when idle and stop off screen. Only user-level extension points are used;
+nothing under `/usr` is changed.
 
 **Weather location** is a local setting, not part of the repo: copy
 `config/weather.example.json` to `config/weather.json` (gitignored) or to
 `~/.config/halftone/weather.json` and set your place, latitude and longitude.
 `bootstrap.sh` installs it.
 
-## The rice
-
-Charcoal paper, cream ink, one muted red, comic-panel halftone.
-
-**Design credit:** the look and layout are based on the Omarchy home screen shown in a video by
-[@simonschubert on X](https://x.com/simonschubert):
-the boxed weather and system cards, the koi pond, the Claude usage meters,
-the agent picker and "open an app or ask claude…" prompt bar, and the
-comic and city pages. This is a rebuild of that design for an iPhone 8,
-not my own. The images here are redrawn by scripts in `rice/art/` rather
-than copied from the videos.
-
 By default the pages sit on the home screen's Today card, flipped vertically.
 Switched on, the **horizontal home screen** makes them the home screen
-itself, swiped sideways (see below). The three pages:
-
-<p>
-<img src="docs/screenshots/main.png" width="250" alt="Main page">
-<img src="docs/screenshots/comic.png" width="250" alt="Comic page">
-<img src="docs/screenshots/city.png" width="250" alt="City page">
-</p>
+itself, swiped sideways (see below). The pages:
 
 - **Main:** date and weather (Open-Meteo, cached 30 min, for the place in
   `~/.config/halftone/weather.json`), a fastfetch-style
@@ -119,12 +106,6 @@ moves a dock icon as a drag does.
 Not there yet (Omarchy gives third-party plugins a narrower API than its
 own home screen): pull-down search, the long-press app menu, double-tap for
 the wallpaper picker, and Omarchy's hidden-app list.
-
-<p>
-<img src="docs/screenshots/terminal.png" width="250" alt="foot with fastfetch and starship">
-<img src="docs/screenshots/keyboard.png" width="250" alt="on-screen keyboard">
-<img src="docs/screenshots/lock.png" width="250" alt="lock screen">
-</p>
 
 Also themed: foot (from the theme), fastfetch (a phone-sized layout with a
 halftone logo), starship, the on-screen keyboard's colors, notifications and
@@ -334,7 +315,6 @@ Omarchy A's home screen (`desktop/shell/shell/plugins/home` in
 Copyright (c) David Heinemeier Hansson: its own `LICENSE` and `NOTICE` (what
 changed) are in that folder.
 
-The
-look and layout are based on a design by
-[@simonschubert](https://x.com/simonschubert) (see "The rice"); Omarchy,
+The look and layout are based on a design by
+[@simonschubert](https://x.com/simonschubert); Omarchy,
 Omarchy A and Orchard are separate projects under their own licenses.
